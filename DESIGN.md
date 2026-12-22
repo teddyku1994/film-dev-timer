@@ -167,7 +167,7 @@ components:
     backgroundColor: "{colors.liquid}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.button}"
-    padding: "10px 22px"
+    padding: "12px 22px"
     height: "68px"
   tank-liquid:
     backgroundColor: "{colors.liquid}"

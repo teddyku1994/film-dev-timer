@@ -37,7 +37,7 @@ export function FilmList({ profiles, live, onOpen, onCreate, onOpenRun, onStop }
         </>
       )}
 
-      <Dock>
+      <Dock className="gap-4">
         {live && <LiveBar live={live} onOpen={onOpenRun} onStop={onStop} />}
         <Button variant="primary" size="lg" className="w-auto self-center px-6" onClick={onCreate}>
           <Icon name="plus" />

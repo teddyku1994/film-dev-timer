@@ -5,6 +5,7 @@ import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step, times
 import { developedAt, stopsLabel, stopsOf } from '@/domain/pushPull';
 import { pourOutOf, totalSeconds } from '@/domain/timeline';
 import { prefersLessMotion } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import type { Session } from '@/session';
 import { Button } from '@/ui/atoms/button';
 import { EmptyMessage } from '@/ui/atoms/empty-message';
@@ -78,7 +79,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
         <Button variant="ghost" size="icon" aria-label="Back to films" onClick={onBack}>
           <Icon name="back" />
         </Button>
-        <div className="flex">
+        <div className="flex gap-2">
           {!isEmpty && (
             <Button variant="ghost" size="compact" onClick={() => setSheet({ kind: 'pushPull' })}>
               Push / pull
@@ -117,7 +118,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
         </>
       )}
 
-      <div className="-mx-2 flex justify-between gap-2.5">
+      <div className={cn('flex justify-between gap-2.5', !isEmpty && '-mx-2')}>
         {!isReordering && (
           <Button
             variant={isEmpty ? 'primary' : 'ghost'}
@@ -146,7 +147,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
           {!isRunning && (
             <Button
               variant="plain"
-              className="min-h-16 basis-33 px-2 text-start"
+              className="min-h-16 basis-33 justify-start pr-3 pl-1 text-start"
               onClick={() => setSheet({ kind: 'sounds' })}
             >
               <Icon name="sound" />

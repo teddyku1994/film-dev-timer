@@ -45,7 +45,7 @@ function AddRow({ name, added, onAdd }: AddRowProps) {
       <span className="leading-12" aria-hidden="true">
         {name}
       </span>
-      <div className="grid grid-cols-[repeat(4,minmax(48px,64px))] justify-end gap-2">
+      <div className="grid grid-cols-[repeat(3,minmax(48px,64px))_minmax(56px,64px)] justify-end gap-2">
         {Array.from({ length: isExpanded ? MAX_STOPS : USUAL_STOPS }, (_, index) => {
           const stops = (index + 1) * direction;
           const isAdded = added.includes(stops);
@@ -125,7 +125,7 @@ export function PushPullSheet({ profile, onChange, onClose }: Props) {
             <Button
               variant="destructive"
               size="compact"
-              className="justify-center"
+              className="justify-center px-4.5"
               aria-label={`Remove ${stopsLabel(stops).toLowerCase()}`}
               onClick={() => remove(stops)}
             >

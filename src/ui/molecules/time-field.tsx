@@ -21,7 +21,9 @@ export function TimeField({ by, ...field }: Props) {
     <div
       className={cn(
         'grid items-center gap-x-0.5 gap-y-1',
-        size === 'lg' ? 'grid-cols-[52px_100px_52px]' : 'grid-cols-[48px_72px_48px]',
+        size === 'lg'
+          ? 'grid-cols-[52px_100px_52px] min-[375px]:gap-x-2'
+          : 'grid-cols-[48px_72px_48px] min-[360px]:gap-x-2',
       )}
     >
       <Button

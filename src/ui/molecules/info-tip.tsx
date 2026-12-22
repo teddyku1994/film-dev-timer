@@ -14,7 +14,7 @@ interface Props extends Pick<ComponentProps<typeof TooltipContent>, 'anchor' | '
  */
 export const InfoTip = ({ label, anchor, children }: Props) => (
   <Tooltip toggleable delay={0}>
-    <TooltipTrigger aria-label={label} render={<Button variant="subtle" size="icon" className="-ml-2" />}>
+    <TooltipTrigger aria-label={label} render={<Button variant="subtle" size="icon" />}>
       <Icon name="info" className="w-5" />
     </TooltipTrigger>
     <TooltipContent className="w-(--anchor-width)" anchor={anchor} side="bottom" align="start" sideOffset={-5}>

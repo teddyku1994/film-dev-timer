@@ -48,7 +48,9 @@ export function Sheet({ title, onClose, isQuestion = false, startTyping = false,
           className="relative flex min-h-19 flex-none cursor-grab touch-none items-center justify-between gap-3 pt-5 pr-2 pb-2 pl-5 before:absolute before:top-2 before:left-[calc(50%-20px)] before:h-1.25 before:w-10 before:rounded-full before:bg-control-border"
         >
           <DrawerTitle>{title}</DrawerTitle>
-          {!isQuestion && <DrawerClose render={<Button variant="ghost" size="compact" />}>Done</DrawerClose>}
+          {!isQuestion && (
+            <DrawerClose render={<Button variant="ghost" size="compact" className="flex-none" />}>Done</DrawerClose>
+          )}
         </header>
         <div
           ref={content}

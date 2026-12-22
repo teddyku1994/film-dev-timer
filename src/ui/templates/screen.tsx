@@ -22,7 +22,7 @@ export const ScreenTitle = ({ className, children, ...props }: ComponentProps<'h
 );
 
 export const TopBar = ({ className, ...props }: ComponentProps<'header'>) => (
-  <header className={cn('-mx-3 flex min-h-14 items-center justify-between gap-2', className)} {...props} />
+  <header className={cn('-mx-2 flex min-h-14 items-center justify-between gap-2', className)} {...props} />
 );
 
 /** The main action stays under the thumb while the screen scrolls behind it. */
