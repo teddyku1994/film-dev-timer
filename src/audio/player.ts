@@ -11,16 +11,19 @@ declare global {
   }
 }
 
-const TOLERANCE_SECONDS = 0.15;
+/** A seek can land a few tenths of a second off on Android, so correcting less than this adds error. */
+const TOLERANCE_SECONDS = 0.3;
 /** Safari reports a position up to 0.5 s too early for most of a second after a start or a seek. */
 const SETTLE_MS = 1000;
+/** Chrome can read right a second after a seek and then slip back, so one good reading proves little. */
+const LANDED_MS = 3000;
 const CHECK_MS = 5000;
 const SILENT_START_MS = 1500;
 const MAX_LEAD_SECONDS = 1;
 
 /**
- * Plays the sounds of a whole run as one track and keeps it on the wall clock. `play` must run inside a tap, or the
- * browser may refuse the sound.
+ * Plays the sounds of a whole run as one track and keeps it on the wall clock. `play` must run
+ * inside a tap, or the browser may refuse the sound.
  */
 export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress: () => void) {
   if (navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -32,10 +35,11 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
   let nextCheck = 0;
   let nextResume = 0;
   let corrections = 0;
-  /** How late this phone starts after a seek, so how far ahead to aim. */
+  /** How late this phone starts after a seek, so how far ahead to aim. Learned by halves, as landings vary. */
   let lead = 0;
   /** The lead given to the latest start or seek, until a check has measured how it landed. */
   let givenLead: number | null = null;
+  let movedAt = 0;
   let checkTimer: ReturnType<typeof setTimeout>;
   let silenceTimer: ReturnType<typeof setTimeout>;
 
@@ -62,7 +66,7 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
   function load(cues: Cue[]) {
     const key = JSON.stringify(cues);
     if (loaded?.key === key) return;
-    const url = URL.createObjectURL(new Blob([renderWav(cues)], { type: 'audio/wav' }));
+    const url = URL.createObjectURL(renderWav(cues));
     audio.src = url;
     if (loaded) URL.revokeObjectURL(loaded.url);
     loaded = { key, url, cues, end: cues[cues.length - 1].at };
@@ -72,11 +76,13 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
 
   function seekTo(position: number) {
     givenLead = loaded && canJump(loaded.cues, position, position + lead) ? lead : 0;
+    movedAt = Date.now();
     audio.currentTime = position + givenLead;
   }
 
   function playFrom(since: number) {
     givenLead = 0;
+    movedAt = Date.now();
     if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) seekTo(elapsed(since));
     checkIn(audio.paused ? CHECK_MS : SETTLE_MS);
     if (!audio.paused) return;
@@ -102,13 +108,17 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
       return;
     }
     if (Math.abs(drift) <= TOLERANCE_SECONDS) {
+      if (Date.now() - movedAt < LANDED_MS) {
+        checkIn(SETTLE_MS);
+        return;
+      }
       givenLead = null;
       corrections = 0;
       checkIn(CHECK_MS);
       return;
     }
     if (givenLead !== null) {
-      lead = Math.min(MAX_LEAD_SECONDS, Math.max(0, givenLead - drift));
+      lead = Math.min(MAX_LEAD_SECONDS, Math.max(0, givenLead - drift / 2));
       givenLead = null;
     }
     if (!canJump(loaded.cues, audio.currentTime, target + lead)) {

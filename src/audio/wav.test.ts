@@ -12,7 +12,7 @@ const cues = cuesFor(
     ],
   }),
 );
-const wav = renderWav(cues);
+const wav = await renderWav(cues).arrayBuffer();
 const samples = new Int16Array(wav, 44);
 
 it('writes a header for mono 16-bit 8 kHz PCM that matches the data', () => {
@@ -53,4 +53,20 @@ it('does not clip and does not click', () => {
     expect(Math.abs(samples[cue.at * SAMPLE_RATE])).toBeLessThan(330);
     expect(Math.abs(samples[Math.round(cueEnd(cue) * SAMPLE_RATE) - 1])).toBeLessThan(330);
   }
+});
+
+it('puts a cue that crosses two blocks of ten seconds in both, without a break', async () => {
+  const alone = new Int16Array(await renderWav([{ kind: 'pour', at: 5 }]).arrayBuffer(), 44);
+  const across = new Int16Array(await renderWav([{ kind: 'pour', at: 9.5 }]).arrayBuffer(), 44);
+  const length = cueEnd({ kind: 'pour', at: 0 }) * SAMPLE_RATE;
+  let largest = 0;
+  for (let index = 0; index < length; index++) {
+    largest = Math.max(largest, Math.abs(alone[5 * SAMPLE_RATE + index] - across[9.5 * SAMPLE_RATE + index]));
+  }
+  // The noise under the two is random, between -1 and 1.
+  expect(largest).toBeLessThanOrEqual(2);
+});
+
+it('is as long as its cues, not rounded up to a block', () => {
+  expect(renderWav([{ kind: 'tick', at: 100 }]).size).toBe(44 + Math.ceil((100 + 0.09 + 0.5) * SAMPLE_RATE) * 2);
 });
