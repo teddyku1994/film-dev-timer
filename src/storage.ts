@@ -1,5 +1,5 @@
-import { exampleProfile, isStepSeconds, type Profile, type Step } from './domain/profile';
-import { segmentsOf, type Run } from './domain/run';
+import { exampleProfile, GAP_RANGE, isWithin, STEP_RANGE, type Profile, type Step } from './domain/profile';
+import type { Run } from './domain/run';
 
 const PROFILES_KEY = 'film-timer.profiles';
 const RUN_KEY = 'film-timer.run';
@@ -15,23 +15,20 @@ const isStep = (value: unknown): value is Step =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
-  isStepSeconds(value.seconds) &&
-  (value.start === 'auto' || value.start === 'tap');
+  isWithin(STEP_RANGE, value.seconds);
 
 const isProfile = (value: unknown): value is Profile =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
+  isWithin(GAP_RANGE, value.gapSeconds) &&
   Array.isArray(value.steps) &&
   value.steps.every(isStep);
 
 function isRun(value: unknown): value is Run {
   if (!isRecord(value) || !isProfile(value.profile) || value.profile.steps.length === 0) return false;
-  if (value.kind === 'done') return true;
-  const segments = segmentsOf(value.profile.steps);
-  if (!segments.some((_, index) => index === value.segment)) return false;
   switch (value.kind) {
-    case 'waiting':
+    case 'done':
       return true;
     case 'running':
       return Number.isFinite(value.startedAt);

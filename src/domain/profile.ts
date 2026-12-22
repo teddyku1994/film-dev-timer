@@ -1,27 +1,31 @@
 export interface Step {
   id: string;
   name: string;
-  /** Whole seconds, 1 to MAX_STEP_SECONDS. */
+  /** Whole seconds, within STEP_RANGE. */
   seconds: number;
-  /** 'tap' makes the run wait for the user before this step. The first step always waits. */
-  start: 'auto' | 'tap';
 }
 
 export interface Profile {
   id: string;
   name: string;
+  /** Time to pour between two steps, in whole seconds within GAP_RANGE. */
+  gapSeconds: number;
   steps: Step[];
 }
 
-export const MAX_STEP_SECONDS = 7200;
+export interface SecondsRange {
+  min: number;
+  max: number;
+}
 
-export const isStepSeconds = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_STEP_SECONDS;
+export const STEP_RANGE: SecondsRange = { min: 1, max: 7200 };
+export const GAP_RANGE: SecondsRange = { min: 0, max: 600 };
+export const DEFAULT_GAP_SECONDS = 20;
+
+export const isWithin = ({ min, max }: SecondsRange, value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-
-export const totalSeconds = (steps: Pick<Step, 'seconds'>[]) =>
-  steps.reduce((sum, step) => sum + step.seconds, 0);
 
 export const filmLabel = (profile: Profile) => profile.name.trim() || 'Untitled film';
 
@@ -44,10 +48,11 @@ export const EXAMPLE_ID = 'example';
 export const exampleProfile: Profile = {
   id: EXAMPLE_ID,
   name: 'Ilford HP5 Plus (example)',
+  gapSeconds: DEFAULT_GAP_SECONDS,
   steps: [
-    { id: 'developer', name: 'Developer', seconds: 450, start: 'tap' },
-    { id: 'stop-bath', name: 'Stop bath', seconds: 10, start: 'auto' },
-    { id: 'fixer', name: 'Fixer', seconds: 300, start: 'auto' },
-    { id: 'wash', name: 'Wash', seconds: 600, start: 'auto' },
+    { id: 'developer', name: 'Developer', seconds: 450 },
+    { id: 'stop-bath', name: 'Stop bath', seconds: 10 },
+    { id: 'fixer', name: 'Fixer', seconds: 300 },
+    { id: 'wash', name: 'Wash', seconds: 600 },
   ],
 };

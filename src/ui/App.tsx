@@ -1,11 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { filmLabel, newId, type Profile } from '../domain/profile';
-import { isReady } from '../domain/run';
+import { DEFAULT_GAP_SECONDS, filmLabel, newId, type Profile } from '../domain/profile';
 import type { Session } from '../session';
 import type { Notice } from '../storage';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DoneScreen } from './DoneScreen';
 import { FilmEditor } from './FilmEditor';
 import { FilmList } from './FilmList';
+import { ReadyScreen } from './ReadyScreen';
 import { RunScreen } from './RunScreen';
 import { usePosition } from './usePosition';
 import { useRoute } from './useRoute';
@@ -30,17 +31,13 @@ interface Props {
 export function App({ session, savedProfiles, saveProfiles, notices, onDismissNotice }: Props) {
   const { run, sound } = useSyncExternalStore(session.subscribe, session.getState);
   const position = usePosition(run);
-  const { route, openRun, openFilm, back } = useRoute();
+  const { route, openRun, openReady, openEditor, readyToRun, back } = useRoute();
   const [profiles, setProfiles] = useState(savedProfiles);
   const [replacing, setReplacing] = useState<Profile | null>(null);
-  const live = run && position && !isReady(run) ? { run, position } : null;
-  const phase = live?.position.phase;
+  const live = run && position && { run, position };
+  const running = position?.phase === 'running';
 
-  useWakeLock(phase === 'running' || phase === 'waiting');
-
-  useEffect(() => {
-    if (route.screen !== 'run' && run && isReady(run)) session.dispatch({ type: 'stop' });
-  }, [route, run, session]);
+  useWakeLock(running);
 
   useEffect(() => {
     const isBlank = (profile: Profile) => !profile.name.trim() && profile.steps.length === 0;
@@ -55,30 +52,37 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
   }
 
   function develop(profile: Profile) {
-    session.dispatch({ type: 'open', profile });
-    openRun();
+    setReplacing(null);
+    if (run) session.dispatch({ type: 'stop' });
+    openReady(profile.id);
   }
 
-  if (route.screen === 'run' && run && position) {
-    return (
+  if (live && (route.screen === 'run' || route.screen === 'ready')) {
+    const { profile } = live.run;
+    return live.position.phase === 'done' ? (
+      <DoneScreen session={session} profile={profile} onBack={back} />
+    ) : (
       <RunScreen
         session={session}
-        run={run}
-        position={position}
-        soundOff={sound === 'off' && phase === 'running'}
+        profile={profile}
+        position={live.position}
+        soundOff={sound === 'off' && running}
         onBack={back}
       />
     );
   }
 
-  const editing = route.screen === 'film' && profiles.find((profile) => profile.id === route.id);
-  if (editing) {
+  const chosen = 'id' in route && profiles.find((profile) => profile.id === route.id);
+  if (chosen && route.screen === 'ready' && chosen.steps.length > 0) {
+    return <ReadyScreen session={session} profile={chosen} onStart={readyToRun} onBack={back} />;
+  }
+  if (chosen && route.screen === 'edit') {
     return (
       <FilmEditor
-        profile={editing}
+        profile={chosen}
         onChange={(changed) => update(profiles.map((profile) => (profile.id === changed.id ? changed : profile)))}
         onDelete={() => {
-          update(profiles.filter((profile) => profile.id !== editing.id));
+          update(profiles.filter((profile) => profile.id !== chosen.id));
           back();
         }}
         onBack={back}
@@ -99,12 +103,12 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
       <FilmList
         profiles={profiles}
         live={live}
-        onDevelop={(profile) => (live && phase !== 'done' ? setReplacing(profile) : develop(profile))}
-        onEdit={openFilm}
+        onDevelop={(profile) => (live && live.position.phase !== 'done' ? setReplacing(profile) : develop(profile))}
+        onEdit={openEditor}
         onCreate={() => {
-          const profile: Profile = { id: newId(), name: '', steps: [] };
+          const profile: Profile = { id: newId(), name: '', gapSeconds: DEFAULT_GAP_SECONDS, steps: [] };
           update([...profiles, profile]);
-          openFilm(profile.id);
+          openEditor(profile.id);
         }}
         onOpenRun={openRun}
       />

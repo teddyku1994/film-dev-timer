@@ -17,7 +17,8 @@ beforeEach(() => {
 const film: Profile = {
   id: 'a',
   name: 'Tri-X',
-  steps: [{ id: 's', name: 'Developer', seconds: 60, start: 'auto' }],
+  gapSeconds: 20,
+  steps: [{ id: 's', name: 'Developer', seconds: 60 }],
 };
 const PROFILES = 'film-timer.profiles';
 const RUN = 'film-timer.run';
@@ -31,7 +32,7 @@ it('offers the example on first launch and not after the user deletes every film
 });
 
 it('restores what it saved', () => {
-  const run = { profile: film, kind: 'running' as const, segment: 0, startedAt: 5 };
+  const run = { profile: film, kind: 'running' as const, startedAt: 5 };
   saveProfiles(store, [film]);
   saveRun(store, run);
   expect(loadProfiles(store, 1)).toEqual({ profiles: [film] });
@@ -41,7 +42,11 @@ it('restores what it saved', () => {
 });
 
 it('keeps the readable films, backs up the raw data and says so once', () => {
-  const raw = JSON.stringify([film, { ...film, steps: [{ ...film.steps[0], seconds: 0 }] }]);
+  const raw = JSON.stringify([
+    film,
+    { ...film, steps: [{ ...film.steps[0], seconds: 0 }] },
+    { ...film, gapSeconds: 601 },
+  ]);
   data.set(PROFILES, raw);
   expect(loadProfiles(store, 7)).toEqual({ profiles: [film], notice: 'films-unreadable' });
   expect(data.get(`${PROFILES}.unreadable.7`)).toBe(raw);
@@ -61,9 +66,9 @@ it('does not overwrite an earlier backup', () => {
 
 it.each([
   ['not JSON', '{'],
-  ['a segment the film does not have', JSON.stringify({ profile: film, kind: 'waiting', segment: 1 })],
-  ['a missing start time', JSON.stringify({ profile: film, kind: 'running', segment: 0 })],
-  ['an unknown state', JSON.stringify({ profile: film, kind: 'flying', segment: 0 })],
+  ['a missing start time', JSON.stringify({ profile: film, kind: 'running' })],
+  ['a negative time', JSON.stringify({ profile: film, kind: 'paused', elapsed: -1 })],
+  ['an unknown state', JSON.stringify({ profile: film, kind: 'flying' })],
   ['a film without steps', JSON.stringify({ profile: { ...film, steps: [] }, kind: 'done' })],
 ])('backs up a run with %s', (_, raw) => {
   data.set(RUN, raw);

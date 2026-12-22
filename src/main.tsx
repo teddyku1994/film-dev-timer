@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/sofia-sans/index.css';
 import '@fontsource-variable/sofia-sans-extra-condensed/index.css';
 import './styles.css';
-import { isReady } from './domain/run';
 import { createSession } from './session';
 import { loadProfiles, loadRun, phoneStore, saveProfiles, saveRun, type Notice } from './storage';
 import { App } from './ui/App';
@@ -27,7 +26,7 @@ if (savedProfiles.notice) notify(savedProfiles.notice);
 if (savedRun.notice) notify(savedRun.notice);
 
 const session = createSession(savedRun.run, (run) => saveRun(store, run));
-if (savedRun.run && !isReady(savedRun.run) && location.hash !== RUN_HASH) pushHash(RUN_HASH);
+if (savedRun.run && location.hash !== RUN_HASH) pushHash(RUN_HASH);
 
 const root = createRoot(document.getElementById('root')!);
 render = () =>

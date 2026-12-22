@@ -3,13 +3,15 @@ import { flushSync } from 'react-dom';
 import {
   EXAMPLE_ID,
   formatTime,
+  GAP_RANGE,
   newId,
+  STEP_RANGE,
   stepCount,
   stepLabel,
-  totalSeconds,
   type Profile,
   type Step,
 } from '../domain/profile';
+import { totalSeconds } from '../domain/timeline';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DurationInput } from './DurationInput';
 import { timesNote } from './FilmList';
@@ -33,7 +35,7 @@ export function FilmEditor({ profile, onChange, onDelete, onBack }: Props) {
     setSteps(steps.map((step, position) => (position === index ? { ...step, ...change } : step)));
 
   function addStep() {
-    const step: Step = { id: newId(), name: '', seconds: 60, start: 'auto' };
+    const step: Step = { id: newId(), name: '', seconds: 60 };
     setAddedId(step.id);
     setSteps([...steps, step]);
   }
@@ -67,6 +69,16 @@ export function FilmEditor({ profile, onChange, onDelete, onBack }: Props) {
         />
       </label>
 
+      <div className="gap-field">
+        <span aria-hidden="true">Time to pour between steps</span>
+        <DurationInput
+          label="Time to pour between steps"
+          seconds={profile.gapSeconds}
+          range={GAP_RANGE}
+          onChange={(gapSeconds) => onChange({ ...profile, gapSeconds })}
+        />
+      </div>
+
       {steps.length > 0 && (
         <div className="steps-head" aria-hidden="true">
           <span>Step</span>
@@ -92,23 +104,11 @@ export function FilmEditor({ profile, onChange, onDelete, onBack }: Props) {
                 <DurationInput
                   label={`Time for ${label}`}
                   seconds={step.seconds}
+                  range={STEP_RANGE}
                   onChange={(seconds) => editStep(index, { seconds })}
                 />
               </div>
               <div className="step-controls">
-                {index === 0 ? (
-                  <p>Starts when you tap Start</p>
-                ) : (
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={step.start === 'tap'}
-                      onChange={(event) => editStep(index, { start: event.target.checked ? 'tap' : 'auto' })}
-                    />
-                    Wait for my tap
-                  </label>
-                )}
                 <button
                   className="icon-button"
                   aria-label={`Move ${label} up`}
@@ -152,7 +152,7 @@ export function FilmEditor({ profile, onChange, onDelete, onBack }: Props) {
       </button>
       {steps.length > 0 && (
         <p className="note numerals">
-          {stepCount(steps)}, {formatTime(totalSeconds(steps))} in total. {timesNote(profile.id === EXAMPLE_ID)}
+          {stepCount(steps)}, {formatTime(totalSeconds(profile))} in total with pouring. {timesNote(profile.id === EXAMPLE_ID)}
         </p>
       )}
       <button className="button button-quiet button-delete" onClick={() => setConfirming(true)}>

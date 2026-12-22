@@ -1,14 +1,7 @@
 import type { CSSProperties } from 'react';
-import {
-  EXAMPLE_ID,
-  filmLabel,
-  formatTime,
-  stepCount,
-  stepLabel,
-  totalSeconds,
-  type Profile,
-} from '../domain/profile';
+import { EXAMPLE_ID, filmLabel, formatTime, stepCount, type Profile } from '../domain/profile';
 import type { Position, Run } from '../domain/run';
+import { entryTitle, timelineOf, totalSeconds } from '../domain/timeline';
 import { liquidOf } from './colours';
 
 interface Props {
@@ -24,17 +17,16 @@ export const timesNote = (hasExample: boolean) =>
   `${hasExample ? 'The example times are for ID-11 stock at 20°C. ' : ''}Check every time against your chemistry's own instructions.`;
 
 function liveSummary(run: Run, position: Position) {
-  switch (position.phase) {
-    case 'done':
-      return 'Finished';
-    case 'waiting':
-      return `Waiting for you to start ${stepLabel(run.profile, position.step)}`;
-    default: {
-      const time = formatTime(Math.ceil(position.remaining / 1000));
-      const step = stepLabel(run.profile, position.step);
-      return position.phase === 'paused' ? `${step}, paused at ${time}` : `${step}, ${time} left`;
-    }
-  }
+  if (position.phase === 'done') return 'Finished';
+  const time = formatTime(Math.ceil(position.remaining / 1000));
+  const title = entryTitle(run.profile, position.entry);
+  return position.phase === 'paused' ? `${title}, paused at ${time}` : `${title}, ${time} left`;
+}
+
+function liveColour(position: Position) {
+  if (position.phase === 'done') return 'transparent';
+  const { entry } = position;
+  return liquidOf(entry.kind === 'step' ? entry.step : entry.next);
 }
 
 export function FilmList({ profiles, live, onDevelop, onEdit, onCreate, onOpenRun }: Props) {
@@ -45,11 +37,7 @@ export function FilmList({ profiles, live, onDevelop, onEdit, onCreate, onOpenRu
       {live && (
         <button
           className="live"
-          style={
-            {
-              '--liquid': live.position.phase === 'done' ? 'transparent' : liquidOf(live.position.step),
-            } as CSSProperties
-          }
+          style={{ '--liquid': liveColour(live.position) } as CSSProperties}
           onClick={onOpenRun}
         >
           <span className="live-film">{filmLabel(live.run.profile)}</span>
@@ -66,8 +54,14 @@ export function FilmList({ profiles, live, onDevelop, onEdit, onCreate, onOpenRu
             <li key={profile.id}>
               <h2>{filmLabel(profile)}</h2>
               <div className="film-strip" aria-hidden="true">
-                {profile.steps.map((step, index) => (
-                  <span key={step.id} style={{ flexGrow: step.seconds, background: liquidOf(index) }} />
+                {timelineOf(profile).map((entry) => (
+                  <span
+                    key={entry.begin}
+                    style={{
+                      flexGrow: entry.seconds,
+                      background: entry.kind === 'step' ? liquidOf(entry.step) : undefined,
+                    }}
+                  />
                 ))}
               </div>
               <div className="film-row">
@@ -75,7 +69,7 @@ export function FilmList({ profiles, live, onDevelop, onEdit, onCreate, onOpenRu
                   <p>No steps yet</p>
                 ) : (
                   <p className="numerals">
-                    {formatTime(totalSeconds(profile.steps))}, <span className="nowrap">{stepCount(profile.steps)}</span>
+                    {formatTime(totalSeconds(profile))}, <span className="nowrap">{stepCount(profile.steps)}</span>
                   </p>
                 )}
                 <button className="button" aria-label={`Edit ${filmLabel(profile)}`} onClick={() => onEdit(profile.id)}>

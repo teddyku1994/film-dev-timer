@@ -238,11 +238,17 @@ input {
   border-color: var(--ink);
 }
 
+.gap-field,
 .steps-head,
 .step-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 96px;
   gap: 8px;
+}
+
+.gap-field {
+  align-items: center;
+  font-weight: 650;
 }
 
 .steps-head {
@@ -281,57 +287,8 @@ input {
 
 .step-controls {
   display: flex;
-  align-items: center;
+  justify-content: flex-end;
   margin-top: 4px;
-}
-
-.step-controls > p,
-.switch {
-  flex: 1;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  cursor: pointer;
-}
-
-.switch input {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 46px;
-  height: 28px;
-  margin: 0;
-  border: 2px solid var(--ink);
-  border-radius: 14px;
-  background: #fff;
-  cursor: pointer;
-}
-
-.switch input::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ink);
-  transition: transform 0.15s;
-}
-
-.switch input:checked {
-  background: var(--ink);
-}
-
-.switch input:checked::before {
-  background: #fff;
-  transform: translateX(18px);
 }
 
 .icon-button {
@@ -367,7 +324,7 @@ input {
   align-self: start;
 }
 
-/* Run screen: the whole screen is the tank, and the liquid drains as the step runs. */
+/* Run screen: the whole screen is the tank. It drains during a step and refills while pouring. */
 
 .tank {
   --width: min(100vw, 560px);
@@ -395,17 +352,27 @@ input {
   transform-origin: bottom;
 }
 
-.liquid-drain {
+.liquid-slide {
   transition: transform 1s linear;
 }
 
-.liquid-pour {
+.liquid-fill {
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* While pouring, the next chemical falls from the top into the rising level. */
+.stream {
+  position: absolute;
+  inset: 0 14% 0 auto;
+  z-index: -1;
+  width: 22%;
+  background: var(--liquid);
 }
 
 .tank-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   min-height: 56px;
 }
@@ -459,6 +426,18 @@ input {
   letter-spacing: -0.01em;
 }
 
+.tank .pour {
+  display: grid;
+  gap: 4px;
+  font-size: clamp(27px, calc(var(--width) * 0.088), 44px);
+}
+
+.pour span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The box is as tall as four figures, the largest size, so losing a digit moves nothing else. */
 .time {
   --fit: calc(var(--width) - 2 * var(--gutter));
@@ -468,7 +447,7 @@ input {
   margin-block: clamp(10px, 3dvh, 28px);
 }
 
-[data-phase='waiting'] .time {
+.tank-ready .time {
   height: auto;
 }
 
@@ -509,7 +488,7 @@ input {
   font-size: 24px;
 }
 
-.button-start {
+.button-large {
   width: 100%;
   min-height: clamp(104px, 22dvh, 168px);
   font-size: clamp(30px, calc(var(--width) * 0.095), 44px);
@@ -556,8 +535,7 @@ dialog p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .liquid,
-  .switch input::before {
+  .liquid {
     transition: none;
   }
 }

@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
+import { timelineOf } from '../domain/timeline';
 import { cueEnd, cuesFor } from './cues';
 import { renderWav, SAMPLE_RATE } from './wav';
 
-const segment = { steps: [{ seconds: 12 }, { seconds: 4 }], end: 'waiting' as const };
-const cues = cuesFor(segment);
+const cues = cuesFor(timelineOf({ gapSeconds: 6, steps: [{ seconds: 12 }, { seconds: 4 }] }));
 const wav = renderWav(cues);
 const samples = new Int16Array(wav, 44);
 
@@ -34,7 +34,7 @@ it('is silent apart from faint noise until each cue, then sounds within 5 ms', (
 });
 
 it('leaves room for the end cue after the last step', () => {
-  expect(samples.length / SAMPLE_RATE).toBeGreaterThan(16 + 1.5);
+  expect(samples.length / SAMPLE_RATE).toBeGreaterThan(22 + 2.4);
 });
 
 it('does not clip and does not click', () => {

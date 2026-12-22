@@ -1,11 +1,8 @@
-import { totalSeconds } from '../domain/profile';
-import { canJump, cuesFor, type Cue } from './cues';
+import { canJump, type Cue } from './cues';
 import { renderWav } from './wav';
 
 /** 'off' means the timer is running but the phone is not playing its track. */
 export type SoundStatus = 'on' | 'off';
-
-type Track = Parameters<typeof cuesFor>[0];
 
 declare global {
   interface Navigator {
@@ -22,13 +19,13 @@ const SILENT_START_MS = 1500;
 const MAX_LEAD_SECONDS = 1;
 
 /**
- * Plays one track per segment and keeps it on the wall clock. `play` must run inside a tap, or the
+ * Plays the sounds of a whole run as one track and keeps it on the wall clock. `play` must run inside a tap, or the
  * browser may refuse the sound.
  */
 export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress: () => void) {
   if (navigator.audioSession) navigator.audioSession.type = 'playback';
   const audio = new Audio();
-  let loaded: { key: string; url: string; cues: Cue[]; seconds: number } | null = null;
+  let loaded: { key: string; url: string; cues: Cue[]; end: number } | null = null;
   /** Wall-clock time of the track's zero, or null when the audio may be silent. */
   let origin: number | null = null;
   let status: SoundStatus = 'on';
@@ -62,14 +59,13 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
     checkTimer = setTimeout(check, ms);
   }
 
-  function load(track: Track) {
-    const key = JSON.stringify([track.steps.map((step) => step.seconds), track.end]);
+  function load(cues: Cue[]) {
+    const key = JSON.stringify(cues);
     if (loaded?.key === key) return;
-    const cues = cuesFor(track);
     const url = URL.createObjectURL(new Blob([renderWav(cues)], { type: 'audio/wav' }));
     audio.src = url;
     if (loaded) URL.revokeObjectURL(loaded.url);
-    loaded = { key, url, cues, seconds: totalSeconds(track.steps) };
+    loaded = { key, url, cues, end: cues[cues.length - 1].at };
   }
 
   const elapsed = (since: number) => Math.max(0, (Date.now() - since) / 1000);
@@ -93,10 +89,10 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
 
   function check() {
     if (origin === null || !loaded || Date.now() < nextCheck) return;
-    const target = Math.min(elapsed(origin), loaded.seconds);
+    const target = Math.min(elapsed(origin), loaded.end);
     const drift = audio.currentTime - target;
 
-    if (target === loaded.seconds) {
+    if (target === loaded.end) {
       if (!audio.paused && drift < -1) audio.currentTime = target;
       follow(null);
       return;
@@ -156,12 +152,12 @@ export function createPlayer(onStatus: (status: SoundStatus) => void, onProgress
   });
 
   return {
-    play(track: Track, startedAt: number) {
+    play(cues: Cue[], startedAt: number) {
       follow(startedAt);
       // A play() that never settled leaves the element claiming to play, so start it afresh.
       if (status === 'off') audio.pause();
       try {
-        load(track);
+        load(cues);
       } catch {
         // A very long track can be more memory than the phone will give.
         follow(null);

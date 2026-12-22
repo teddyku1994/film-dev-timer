@@ -1,10 +1,10 @@
-import type { Segment } from '../domain/run';
+import { endOf, type Entry } from '../domain/timeline';
 
-type CueKind = 'step-start' | 'tick' | 'last-tick' | 'waiting' | 'finished';
+type CueKind = 'step-start' | 'tick' | 'last-tick' | 'pour' | 'pour-tick' | 'finished';
 
 export interface Cue {
   kind: CueKind;
-  /** Seconds from the start of the segment. */
+  /** Seconds from the start of the run. */
   at: number;
 }
 
@@ -16,13 +16,15 @@ interface Note {
 }
 
 const COUNTDOWN_SECONDS = 10;
-/** Quiet after a start chime. It keeps the chime clear and gives the player time to get on the clock. */
-const CLEAR_SECONDS = 2;
 const LAST_TICKS = 3;
+const POUR_TICKS = 3;
+/** Quiet after an opening sound. It keeps the sound clear and gives the player time to get on the clock. */
+const CLEAR_SECONDS = 2;
 
 /**
- * Told apart by shape as well as pitch: three notes rising, one beep, a quick double beep,
- * a falling pair played twice, and three short notes into a long chord.
+ * Told apart by shape as well as pitch: three notes rising, one beep, a quick double beep, a falling
+ * pair played twice, one low soft note, and three short notes into a long chord. The opening sounds
+ * are under a second, so not even a one second step or gap makes two overlap.
  */
 export const CUE_NOTES: Record<CueKind, Note[]> = {
   'step-start': [
@@ -35,12 +37,13 @@ export const CUE_NOTES: Record<CueKind, Note[]> = {
     { at: 0, seconds: 0.07, hz: 1568, level: 0.65 },
     { at: 0.11, seconds: 0.09, hz: 1568, level: 0.65 },
   ],
-  waiting: [
-    { at: 0, seconds: 0.3, hz: 988, level: 0.6 },
-    { at: 0.24, seconds: 0.42, hz: 622, level: 0.6 },
-    { at: 0.8, seconds: 0.3, hz: 988, level: 0.6 },
-    { at: 1.04, seconds: 0.5, hz: 622, level: 0.6 },
+  pour: [
+    { at: 0, seconds: 0.18, hz: 988, level: 0.6 },
+    { at: 0.17, seconds: 0.22, hz: 622, level: 0.6 },
+    { at: 0.44, seconds: 0.18, hz: 988, level: 0.6 },
+    { at: 0.61, seconds: 0.28, hz: 622, level: 0.6 },
   ],
+  'pour-tick': [{ at: 0, seconds: 0.16, hz: 392, level: 0.32 }],
   finished: [
     { at: 0, seconds: 0.14, hz: 784, level: 0.6 },
     { at: 0.18, seconds: 0.14, hz: 784, level: 0.6 },
@@ -54,17 +57,21 @@ export const CUE_NOTES: Record<CueKind, Note[]> = {
 export const cueEnd = (cue: Cue) =>
   cue.at + Math.max(...CUE_NOTES[cue.kind].map((note) => note.at + note.seconds));
 
-export function cuesFor(segment: { steps: Pick<Segment['steps'][number], 'seconds'>[]; end: Segment['end'] }): Cue[] {
+/** Every sound of a run in order. The last one marks its end. */
+export function cuesFor(timeline: Entry[]): Cue[] {
   const cues: Cue[] = [];
-  let begin = 0;
-  for (const { seconds } of segment.steps) {
-    cues.push({ kind: 'step-start', at: begin });
-    for (let left = Math.min(COUNTDOWN_SECONDS, seconds - CLEAR_SECONDS); left >= 1; left--) {
-      cues.push({ kind: left <= LAST_TICKS ? 'last-tick' : 'tick', at: begin + seconds - left });
+  let end = 0;
+  for (const entry of timeline) {
+    end = endOf(entry);
+    const isStep = entry.kind === 'step';
+    cues.push({ kind: isStep ? 'step-start' : 'pour', at: entry.begin });
+    const ticks = Math.min(isStep ? COUNTDOWN_SECONDS : POUR_TICKS, entry.seconds - CLEAR_SECONDS);
+    for (let left = ticks; left >= 1; left--) {
+      const stepTick = left <= LAST_TICKS ? 'last-tick' : 'tick';
+      cues.push({ kind: isStep ? stepTick : 'pour-tick', at: end - left });
     }
-    begin += seconds;
   }
-  cues.push({ kind: segment.end, at: begin });
+  cues.push({ kind: 'finished', at: end });
   return cues;
 }
 

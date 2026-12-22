@@ -1,104 +1,73 @@
-import { useState, type CSSProperties } from 'react';
-import { filmLabel, formatTime, stepLabel } from '../domain/profile';
-import { backTarget, isReady, positionAt, type Position, type Run } from '../domain/run';
+import { useRef, useState, type CSSProperties } from 'react';
+import { formatTime, stepLabel, type Profile } from '../domain/profile';
+import type { Position, RunAction } from '../domain/run';
+import { entryTitle } from '../domain/timeline';
 import type { Session } from '../session';
+import { BigTime } from './BigTime';
 import { ConfirmDialog } from './ConfirmDialog';
 import { liquidOf } from './colours';
 
 interface Props {
   session: Session;
-  run: Run;
-  position: Position;
+  profile: Profile;
+  position: Exclude<Position, { phase: 'done' }>;
   soundOff: boolean;
   onBack: () => void;
 }
 
-/** Widths in Sofia Sans Extra Condensed at weight 800, less the blank edge of the outer digits. */
-const DIGIT_EM = 0.46;
-const COLON_AND_EDGES_EM = 0.145;
+const ONE_TAP_MS = 500;
 
-const DOUBLE_TAP_MS = 600;
+export const nextLine = (profile: Profile, next: number) =>
+  next < profile.steps.length
+    ? `Next: ${stepLabel(profile, next)}, ${formatTime(profile.steps[next].seconds)}`
+    : 'This is the last step';
 
-/** How full the tank should look one second from now, which is when the next frame arrives. */
-function levelOf(position: Position, seconds: number) {
-  if (position.phase === 'running') return Math.max(0, position.remaining - 1000) / (seconds * 1000);
-  if (position.phase === 'paused') return position.remaining / (seconds * 1000);
-  return 0;
+/**
+ * How full the tank is, from 0 to 1. It drains during a step and refills while pouring. A running
+ * level is a second ahead, because the slide towards it takes until the next update.
+ */
+function levelOf({ phase, entry, elapsed }: Props['position']) {
+  const shown = Math.min(1, (elapsed + (phase === 'running' ? 1000 : 0)) / (entry.seconds * 1000));
+  return entry.kind === 'step' ? 1 - shown : shown;
 }
 
-function nextLine(run: Run, step: number) {
-  const next = run.profile.steps[step + 1];
-  if (!next) return 'This is the last step';
-  const line = `Next: ${stepLabel(run.profile, step + 1)}, ${formatTime(next.seconds)}`;
-  return next.start === 'tap' ? `${line}, waits for your tap` : line;
+function motionOf({ phase, entry, elapsed }: Props['position']) {
+  if (phase === 'paused') return 'still';
+  return entry.kind === 'step' && elapsed < 1000 ? 'fill' : 'slide';
 }
 
-export function RunScreen({ session, run, position, soundOff, onBack }: Props) {
-  const [confirming, setConfirming] = useState(false);
-  const { dispatch } = session;
-  const film = filmLabel(run.profile);
+export function RunScreen({ session, profile, position, soundOff, onBack }: Props) {
+  const [asking, setAsking] = useState<'stop' | 'start-over' | null>(null);
+  const lastTap = useRef(Date.now());
+  const { entry } = position;
+  const paused = position.phase === 'paused';
+  const pouring = entry.kind === 'gap';
 
-  /** The controls appear under the Start button, so the second half of a double tap must not count. */
-  function control(type: 'back' | 'pause' | 'resume' | 'skip') {
-    const now = positionAt(run, Date.now());
-    if (now.phase !== 'running' || now.elapsed >= DOUBLE_TAP_MS) dispatch({ type });
-  }
-
-  if (position.phase === 'done') {
-    return (
-      <main className="tank">
-        <div className="tank-body">
-          <h1>Finished</h1>
-          <p className="tank-line">
-            {film} has been through all its steps.
-          </p>
-        </div>
-        <button
-          className="button button-ink button-start"
-          onClick={() => {
-            dispatch({ type: 'stop' });
-            onBack();
-          }}
-        >
-          Back to films
-        </button>
-      </main>
-    );
-  }
-
-  const step = run.profile.steps[position.step];
-  const name = stepLabel(run.profile, position.step);
-  const waiting = position.phase === 'waiting';
-  const time = formatTime(waiting ? step.seconds : Math.ceil(position.remaining / 1000));
-  const ready = isReady(run);
-  const back = backTarget(run, Date.now());
-  const motion = position.phase !== 'running' ? 'still' : position.elapsed < 1000 ? 'pour' : 'drain';
+  /** Wet hands tap twice, and these controls appear under the button that starts a run. */
+  const control = (type: Exclude<RunAction['type'], 'start'>) => () => {
+    const now = Date.now();
+    if (now - lastTap.current < ONE_TAP_MS) return;
+    lastTap.current = now;
+    session.dispatch({ type });
+  };
 
   return (
     <main
       className="tank"
-      data-phase={position.phase}
-      style={
-        {
-          '--liquid': liquidOf(position.step),
-          '--time-em': (time.length - 1) * DIGIT_EM + COLON_AND_EDGES_EM,
-        } as CSSProperties
-      }
+      style={{ '--liquid': liquidOf(pouring ? entry.next : entry.step) } as CSSProperties}
     >
-      <div
-        className={`liquid liquid-${motion}`}
-        style={{ transform: `scaleY(${levelOf(position, step.seconds)})` }}
-      />
+      <div className={`liquid liquid-${motionOf(position)}`} style={{ transform: `scaleY(${levelOf(position)})` }} />
+      {pouring && <div className="stream" />}
       <header className="tank-head">
         <button className="button button-quiet" onClick={onBack}>
           Films
         </button>
-        <p className="tank-film">{film}</p>
-        {!ready && (
-          <button className="button button-quiet" onClick={() => setConfirming(true)}>
-            Stop
-          </button>
-        )}
+        <button className="button button-quiet" onClick={() => setAsking('start-over')}>
+          Start over
+        </button>
+        <button className="button button-quiet" onClick={() => setAsking('stop')}>
+          Stop
+        </button>
       </header>
       {soundOff && (
         <button className="button button-ink sound-off" onClick={session.restoreSound}>
@@ -108,59 +77,56 @@ export function RunScreen({ session, run, position, soundOff, onBack }: Props) {
 
       <div className="tank-body">
         <p className="tank-state" role="status">
-          {position.phase === 'paused' && 'Paused'}
-          {waiting && !ready && 'Waiting for you'}
+          {paused && 'Paused'}
         </p>
-        <h1>{name}</h1>
-        <p className="time" role="timer">
-          <span>{time}</span>
-        </p>
-        <p className="tank-line numerals">{nextLine(run, position.step)}</p>
+        {pouring ? (
+          <h1 className="pour" aria-label={entryTitle(profile, entry)}>
+            <span>Pour out {stepLabel(profile, entry.next - 1)}</span>
+            <span>Pour in {stepLabel(profile, entry.next)}</span>
+          </h1>
+        ) : (
+          <h1>{stepLabel(profile, entry.step)}</h1>
+        )}
+        <BigTime seconds={Math.ceil(position.remaining / 1000)} />
+        <p className="tank-line numerals">{nextLine(profile, pouring ? entry.next : entry.step + 1)}</p>
       </div>
 
-      {waiting ? (
-        <>
-          {ready ? (
-            <button className="button button-wide" onClick={session.testSounds}>
-              Test sounds
-            </button>
-          ) : (
-            <button className="button button-wide" onClick={() => dispatch({ type: 'back' })}>
-              Previous step
-            </button>
-          )}
-          <button className="button button-ink button-start" onClick={() => dispatch({ type: 'start' })}>
-            Start {name}
-          </button>
-        </>
-      ) : (
-        <div className="tank-controls">
-          <button className="button" onClick={() => control('back')}>
-            {back === position.step ? 'Restart step' : 'Previous step'}
-          </button>
-          <button
-            className="button button-ink"
-            onClick={() => control(position.phase === 'paused' ? 'resume' : 'pause')}
-          >
-            {position.phase === 'paused' ? 'Resume' : 'Pause'}
-          </button>
-          <button className="button" onClick={() => control('skip')}>
-            Skip step
-          </button>
-        </div>
-      )}
+      <div className="tank-controls">
+        <button className="button" onClick={control('restart-step')}>
+          Restart step
+        </button>
+        <button className="button button-ink" onClick={control(paused ? 'resume' : 'pause')}>
+          {paused ? 'Resume' : 'Pause'}
+        </button>
+        <button className="button" onClick={control('skip')}>
+          {pouring ? 'Start now' : 'Skip step'}
+        </button>
+      </div>
 
-      {confirming && (
+      {asking === 'stop' && (
         <ConfirmDialog
           title="Stop this run?"
           body="The timer and its sounds will end. You cannot pick this run up again."
           confirm="Stop run"
           cancel="Keep going"
           onConfirm={() => {
-            dispatch({ type: 'stop' });
+            session.dispatch({ type: 'stop' });
             onBack();
           }}
-          onCancel={() => setConfirming(false)}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      {asking === 'start-over' && (
+        <ConfirmDialog
+          title="Start over?"
+          body={`The timer goes back to the beginning and ${stepLabel(profile, 0)} starts at once.`}
+          confirm="Start over"
+          cancel="Keep going"
+          onConfirm={() => {
+            session.dispatch({ type: 'start-over' });
+            setAsking(null);
+          }}
+          onCancel={() => setAsking(null)}
         />
       )}
     </main>

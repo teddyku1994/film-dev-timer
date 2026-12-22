@@ -1,6 +1,8 @@
 import { createPlayer, type SoundStatus } from './audio/player';
-import { filmLabel, stepLabel, totalSeconds } from './domain/profile';
-import { isReady, positionAt, reduce, segmentsOf, settle, type Run, type RunAction } from './domain/run';
+import { cuesFor } from './audio/cues';
+import { filmLabel, type Profile } from './domain/profile';
+import { positionAt, reduce, settle, type Run, type RunAction } from './domain/run';
+import { entryTitle, timelineOf, totalSeconds } from './domain/timeline';
 
 interface SessionState {
   run: Run | null;
@@ -9,8 +11,10 @@ interface SessionState {
 
 export type Session = ReturnType<typeof createSession>;
 
-/** A six second step, so the test sounds exactly like a real one. */
-const SOUND_TEST = { steps: [{ seconds: 6 }], end: 'finished' as const };
+/** A tiny run that uses every sound. */
+const SOUND_TEST = cuesFor(timelineOf({ gapSeconds: 5, steps: [{ seconds: 6 }, { seconds: 2 }] }));
+
+const soundsOf = (profile: Profile) => cuesFor(timelineOf(profile));
 
 /** Owns the live run and applies each action to the sound inside the same tap. */
 export function createSession(saved: Run | null, save: (run: Run | null) => void) {
@@ -26,23 +30,12 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
 
   const player = createPlayer((sound) => setState({ sound }), announce);
 
-  const playSegment = (run: Extract<Run, { kind: 'running' }>) =>
-    player.play(segmentsOf(run.profile.steps)[run.segment], run.startedAt);
-
-  function followRun(before: Run | null, now: number) {
+  function followRun(now: number) {
     const { run } = state;
-    if (run?.kind === 'running') {
-      playSegment(run);
-      return;
-    }
-    const wasTiming = before?.kind === 'running' || before?.kind === 'paused';
-    if (run && run.kind !== 'paused' && !isReady(run) && wasTiming) {
-      // Skipped past the end of the segment, so its end cue is due now.
-      const skipped = segmentsOf(before.profile.steps)[before.segment];
-      player.play(skipped, now - totalSeconds(skipped.steps) * 1000);
-      return;
-    }
-    player.stop();
+    if (run?.kind === 'running') player.play(soundsOf(run.profile), run.startedAt);
+    // Skipped past the last step, so the finish sound is due now.
+    else if (run?.kind === 'done') player.play(soundsOf(run.profile), now - totalSeconds(run.profile) * 1000);
+    else player.stop();
   }
 
   function dispatch(action: RunAction) {
@@ -52,7 +45,7 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
     if (run === state.run) return;
     save(run);
     setState({ run });
-    if (run !== before) followRun(before, now);
+    if (run !== before) followRun(now);
   }
 
   /** Tells the lock screen and the earphone buttons what is happening. */
@@ -66,8 +59,7 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
       return;
     }
     const position = positionAt(run, Date.now());
-    const step = position.phase === 'done' ? 'Finished' : stepLabel(run.profile, position.step);
-    const title = position.phase === 'waiting' ? `Waiting for you: ${step}` : step;
+    const title = position.phase === 'done' ? 'Finished' : entryTitle(run.profile, position.entry);
     const artist = filmLabel(run.profile);
     // While the sound is off, "paused" makes the earphone button send play, which brings it back.
     const playbackState = position.phase === 'running' && sound === 'on' ? 'playing' : 'paused';
@@ -83,17 +75,12 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
   }
 
   function restoreSound() {
-    const { run } = state;
-    if (run?.kind === 'running' && positionAt(run, Date.now()).phase === 'running') playSegment(run);
+    if (state.run && positionAt(state.run, Date.now()).phase === 'running') followRun(Date.now());
   }
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('play', () => {
-      const { run } = state;
-      if (!run || isReady(run)) return;
-      const { phase } = positionAt(run, Date.now());
-      if (phase === 'waiting') dispatch({ type: 'start' });
-      else if (phase === 'paused') dispatch({ type: 'resume' });
+      if (state.run?.kind === 'paused') dispatch({ type: 'resume' });
       else restoreSound();
     });
     navigator.mediaSession.setActionHandler('pause', () => dispatch({ type: 'pause' }));
@@ -111,5 +98,8 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
     dispatch,
     restoreSound,
     testSounds: () => player.play(SOUND_TEST, Date.now()),
+    endSoundTest() {
+      if (!state.run) player.stop();
+    },
   };
 }

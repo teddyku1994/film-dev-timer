@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 
-type Route = { screen: 'films' } | { screen: 'film'; id: string } | { screen: 'run' };
+type Route = { screen: 'films' | 'run' } | { screen: 'edit' | 'ready'; id: string };
 
 export const RUN_HASH = '#run';
-const FILM_PREFIX = '#film/';
 
 function parseHash(hash: string): Route {
   if (hash === RUN_HASH) return { screen: 'run' };
-  if (hash.startsWith(FILM_PREFIX)) return { screen: 'film', id: hash.slice(FILM_PREFIX.length) };
-  return { screen: 'films' };
+  const film = /^#(edit|ready)\/(.+)$/.exec(hash);
+  return film ? { screen: film[1] === 'edit' ? 'edit' : 'ready', id: film[2] } : { screen: 'films' };
 }
 
 /** Adds a history entry, so the phone's back button returns to the film list. */
@@ -32,7 +31,13 @@ export function useRoute() {
   return {
     route,
     openRun: () => open(RUN_HASH),
-    openFilm: (id: string) => open(FILM_PREFIX + id),
+    openReady: (id: string) => open(`#ready/${id}`),
+    openEditor: (id: string) => open(`#edit/${id}`),
+    /** The run takes the ready screen's place, so going back from it returns to the films. */
+    readyToRun() {
+      history.replaceState(history.state, '', RUN_HASH);
+      setRoute({ screen: 'run' });
+    },
     back() {
       if (history.state?.fromApp) {
         history.back();

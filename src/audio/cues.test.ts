@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'vitest';
+import { timelineOf } from '../domain/timeline';
 import { canJump, cueEnd, cuesFor, type Cue } from './cues';
 
-const seconds = (...durations: number[]) => durations.map((value) => ({ seconds: value }));
+const cuesOf = (gapSeconds: number, ...durations: number[]) =>
+  cuesFor(timelineOf({ gapSeconds, steps: durations.map((seconds) => ({ seconds })) }));
 const shape = (cues: Cue[]) => cues.map(({ kind, at }) => `${kind}@${at}`);
 
 describe('cuesFor', () => {
-  it('counts down the last ten seconds and marks the last three', () => {
-    expect(shape(cuesFor({ steps: seconds(60), end: 'waiting' }))).toEqual([
+  it('counts down each step and each pour, in different sounds', () => {
+    expect(shape(cuesOf(20, 60, 12))).toEqual([
       'step-start@0',
       'tick@50', 'tick@51', 'tick@52', 'tick@53', 'tick@54', 'tick@55', 'tick@56',
       'last-tick@57', 'last-tick@58', 'last-tick@59',
-      'waiting@60',
+      'pour@60',
+      'pour-tick@77', 'pour-tick@78', 'pour-tick@79',
+      'step-start@80',
+      'tick@82', 'tick@83', 'tick@84', 'tick@85', 'tick@86', 'tick@87', 'tick@88',
+      'last-tick@89', 'last-tick@90', 'last-tick@91',
+      'finished@92',
     ]);
   });
 
-  it('drops early ticks on short steps and chimes at every step', () => {
-    expect(shape(cuesFor({ steps: seconds(5, 1, 2), end: 'finished' }))).toEqual([
+  it('goes straight to the next chime when there is no time to pour', () => {
+    expect(shape(cuesOf(0, 5, 1, 2))).toEqual([
       'step-start@0', 'last-tick@2', 'last-tick@3', 'last-tick@4',
       'step-start@5',
       'step-start@6',
@@ -23,14 +30,24 @@ describe('cuesFor', () => {
     ]);
   });
 
+  it('drops pour ticks that a short pour has no room for', () => {
+    const pourSounds = (gap: number) => shape(cuesOf(gap, 1, 1)).slice(1, -2);
+    expect(pourSounds(4)).toEqual(['pour@1', 'pour-tick@3', 'pour-tick@4']);
+    expect(pourSounds(3)).toEqual(['pour@1', 'pour-tick@3']);
+    expect(pourSounds(2)).toEqual(['pour@1']);
+    expect(pourSounds(1)).toEqual(['pour@1']);
+  });
+
   it('never overlaps two cues', () => {
-    const cues = cuesFor({ steps: seconds(1, 2, 3, 9, 10, 11, 12, 1), end: 'finished' });
-    cues.slice(1).forEach((cue, index) => expect(cue.at).toBeGreaterThan(cueEnd(cues[index])));
+    for (let gap = 0; gap <= 12; gap++) {
+      const cues = cuesOf(gap, 1, 2, 3, 4, 9, 10, 11, 12, 13, 1);
+      cues.slice(1).forEach((cue, index) => expect(cue.at).toBeGreaterThan(cueEnd(cues[index])));
+    }
   });
 });
 
 describe('canJump', () => {
-  const cues = cuesFor({ steps: seconds(60, 60), end: 'finished' });
+  const cues = cuesOf(0, 60, 60);
 
   it('allows a small correction in silence, including between two ticks', () => {
     expect(canJump(cues, 20, 20.4)).toBe(true);
