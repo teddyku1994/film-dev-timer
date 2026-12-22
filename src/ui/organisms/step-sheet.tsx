@@ -1,7 +1,7 @@
 import { agitationRanges, describeAgitation, USUAL_AGITATION, type Agitation } from '@/domain/agitation';
 import { NO_CHEMISTRY, STEP_RANGE, type Step } from '@/domain/profile';
-import { Button } from '@/ui/atoms/button';
 import { Note } from '@/ui/atoms/note';
+import { DeleteBar } from '@/ui/molecules/delete-bar';
 import { DilutionField } from '@/ui/molecules/dilution-field';
 import { SettingRow } from '@/ui/molecules/setting-row';
 import { Sheet } from '@/ui/molecules/sheet';
@@ -100,9 +100,7 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
         )}
       </fieldset>
 
-      <Button variant="destructive" className="mt-4" onClick={onDelete}>
-        Delete step
-      </Button>
+      <DeleteBar onClick={onDelete}>Delete step</DeleteBar>
     </Sheet>
   );
 }

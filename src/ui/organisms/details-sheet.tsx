@@ -1,6 +1,6 @@
 import type { Profile } from '@/domain/profile';
-import { Button } from '@/ui/atoms/button';
 import { Textarea } from '@/ui/atoms/textarea';
+import { DeleteBar } from '@/ui/molecules/delete-bar';
 import { LineField } from '@/ui/molecules/line-field';
 import { Sheet } from '@/ui/molecules/sheet';
 import { TextField } from '@/ui/molecules/text-field';
@@ -33,11 +33,7 @@ export function DetailsSheet({ profile, isNew, onChange, onDelete, onClose }: Pr
           onChange={(event) => onChange({ notes: event.target.value })}
         />
       </LineField>
-      {!isNew && (
-        <Button variant="destructive" className="mt-4" onClick={onDelete}>
-          Delete film
-        </Button>
-      )}
+      {!isNew && <DeleteBar onClick={onDelete}>Delete film</DeleteBar>}
     </Sheet>
   );
 }
