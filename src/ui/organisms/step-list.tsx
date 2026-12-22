@@ -15,7 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 
 import { stepLabel, type Profile, type Step } from '@/domain/profile';
 import { prefersLessMotion } from '@/lib/motion';
@@ -33,6 +33,8 @@ interface Props {
   onOpen: (id: string) => void;
   onChange: (steps: Step[]) => void;
 }
+
+const Steps = (props: ComponentProps<'ol'>) => <ol className="-mx-gutter mt-5.5 mb-1.5 border-t" {...props} />;
 
 /** A tap opens a step and a swipe deletes it, unless the steps are being moved. */
 export const StepList = ({ profile, isReordering, onOpen, onChange }: Props) =>
@@ -57,7 +59,7 @@ function SwipeableSteps({ profile, onOpen, onChange }: Omit<Props, 'isReordering
   }, [revealedId]);
 
   return (
-    <ol className="steps" ref={list}>
+    <Steps ref={list}>
       {steps.map((step, index) => (
         <SwipeStep
           key={step.id}
@@ -73,7 +75,7 @@ function SwipeableSteps({ profile, onOpen, onChange }: Omit<Props, 'isReordering
           }}
         />
       ))}
-    </ol>
+    </Steps>
   );
 }
 
@@ -121,11 +123,11 @@ function MovableSteps({ profile, onChange }: Pick<Props, 'profile' | 'onChange'>
       }}
     >
       <SortableContext items={steps} strategy={verticalListSortingStrategy}>
-        <ol className="steps">
+        <Steps>
           {steps.map((step, index) => (
             <MovableStep key={step.id} step={step} label={stepLabel(profile, index)} />
           ))}
-        </ol>
+        </Steps>
       </SortableContext>
       <DragOverlay dropAnimation={prefersLessMotion() ? null : undefined}>
         {lifted >= 0 && <LiftedStep step={steps[lifted]} label={stepLabel(profile, lifted)} />}
