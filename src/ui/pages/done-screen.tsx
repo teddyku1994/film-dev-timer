@@ -1,5 +1,7 @@
 import { filmLabel, type Profile } from '@/domain/profile';
 import type { Session } from '@/session';
+import { Button } from '@/ui/atoms/button';
+import { Tank, TankBody, TankLine, TankTitle } from '@/ui/templates/tank';
 
 interface Props {
   session: Session;
@@ -9,23 +11,22 @@ interface Props {
 
 export function DoneScreen({ session, profile, onBack }: Props) {
   return (
-    <main className="tank">
-      <div className="tank-body">
-        <h1>Finished</h1>
-        <p className="tank-line">{filmLabel(profile)} has been through all its steps.</p>
-      </div>
-      <button className="button" onClick={() => session.dispatch({ type: 'start-over' })}>
-        Start over
-      </button>
-      <button
-        className="button button-main"
+    <Tank>
+      <TankBody>
+        <TankTitle>Finished</TankTitle>
+        <TankLine className="mt-3 text-pretty">{filmLabel(profile)} has been through all its steps.</TankLine>
+      </TankBody>
+      <Button onClick={() => session.dispatch({ type: 'start-over' })}>Start over</Button>
+      <Button
+        variant="primary"
+        size="lg"
         onClick={() => {
           session.dispatch({ type: 'stop' });
           onBack();
         }}
       >
         Back to films
-      </button>
-    </main>
+      </Button>
+    </Tank>
   );
 }

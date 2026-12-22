@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { createLiquidPainter, type LiquidPainter, type LiquidState } from '@/lib/liquid-shader';
 import { prefersLessMotion } from '@/lib/motion';
 import { nextStrength, type Pour } from '@/lib/pour';
+import { cn } from '@/lib/utils';
 
 interface Props {
   /** From 0 to 1. */
@@ -18,6 +19,12 @@ interface Props {
 const FALL_SECONDS = 0.6;
 /** At rest the level creeps, so it is only drawn again once it has moved this far, in pixels. */
 const CREEP = 0.25;
+
+const FLAT_SLIDES = {
+  still: '',
+  fill: 'transition-transform duration-450 ease-[cubic-bezier(0.2,0.7,0.2,1)]',
+  slide: 'transition-transform duration-1000 ease-linear',
+};
 
 const SLIDES = {
   still: { ms: 0, ease: (part: number) => part },
@@ -39,7 +46,11 @@ function restingState({ level, pour }: Props): LiquidState {
 }
 
 /** Moves everything but the level on by `passed` seconds. Returns whether anything is still moving. */
-function stir(state: LiquidState, { isShaking, pour, pourOutSeconds }: Props, passed: number) {
+function stir(
+  state: LiquidState,
+  { isShaking, pour, pourOutSeconds }: Pick<Props, 'isShaking' | 'pour' | 'pourOutSeconds'>,
+  passed: number,
+) {
   state.seconds += passed;
   const target = isShaking ? 1 : pour ? 0.35 : 0;
   state.strength = nextStrength(state.strength, target, passed);
@@ -65,12 +76,13 @@ function stir(state: LiquidState, { isShaking, pour, pourOutSeconds }: Props, pa
   return state.strength > 0 || state.runoff < 1 || state.streamBottom > 0 || state.impact > 0;
 }
 
+/** Drawn by a shader, or as a flat level for reduced motion and for browsers that cannot run it. */
 export function Liquid(props: Props) {
   const [isFlat, setIsFlat] = useState(prefersLessMotion);
   if (isFlat) {
     return (
       <div
-        className={`liquid liquid-${props.motion}`}
+        className={cn('absolute inset-0 -z-1 bg-liquid', FLAT_SLIDES[props.motion])}
         style={{ transform: `translateY(${(1 - props.level) * 100}%)` }}
       />
     );
@@ -79,23 +91,19 @@ export function Liquid(props: Props) {
 }
 
 function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
-  const { level, motion, pour } = props;
+  const { level, motion, isShaking, pour, pourOutSeconds } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const painter = useRef<LiquidPainter>(null);
-  const latest = useRef(props);
-  const [state] = useState(() => restingState(props));
+  const state = useRef(restingState(props));
   const slide = useRef({ from: level, to: level, began: 0, ...SLIDES.still });
 
-  useEffect(() => {
-    latest.current = props;
-  });
-
+  const fail = useEffectEvent(onFail);
   useEffect(() => {
     const element = canvas.current!;
     const start = () => {
       painter.current = createLiquidPainter(element);
-      if (painter.current) painter.current(state);
-      else onFail();
+      if (painter.current) painter.current(state.current);
+      else fail();
     };
     // Phones drop the context of an app in the background.
     const lose = (event: Event) => {
@@ -103,7 +111,7 @@ function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
       painter.current = null;
     };
     start();
-    const resized = new ResizeObserver(() => painter.current?.(state));
+    const resized = new ResizeObserver(() => painter.current?.(state.current));
     resized.observe(element);
     element.addEventListener('webglcontextlost', lose);
     element.addEventListener('webglcontextrestored', start);
@@ -114,17 +122,22 @@ function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
     };
   }, []);
 
+  /** Only for a new pour, so going on after a pause does not start the run-off again. */
+  const startRunoff = useEffectEvent(() => {
+    if (motion !== 'still') state.current.runoff = 0;
+  });
   useEffect(() => {
-    if (pour === 'out' && motion !== 'still') state.runoff = 0;
+    if (pour === 'out') startRunoff();
   }, [pour]);
 
   useEffect(() => {
-    slide.current = { from: state.level, to: level, began: performance.now(), ...SLIDES[motion] };
+    slide.current = { from: state.current.level, to: level, began: performance.now(), ...SLIDES[motion] };
     if (motion !== 'still') return;
-    state.level = level;
-    painter.current?.(state);
+    state.current.level = level;
+    painter.current?.(state.current);
   }, [level, motion]);
 
+  const stirOn = useEffectEvent((passed: number) => stir(state.current, { isShaking, pour, pourOutSeconds }, passed));
   const isStill = motion === 'still';
   useEffect(() => {
     if (isStill) return;
@@ -137,15 +150,15 @@ function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
       last = now;
       const { from, to, began, ms, ease } = slide.current;
       const part = ms ? Math.min(1, Math.max(0, (now - began) / ms)) : 1;
-      state.level = from + (to - from) * ease(part);
-      const isMoving = stir(state, latest.current, passed);
-      if (!isMoving && Math.abs(state.level - drawn) * canvas.current!.clientHeight < CREEP) return;
+      state.current.level = from + (to - from) * ease(part);
+      const isMoving = stirOn(passed);
+      if (!isMoving && Math.abs(state.current.level - drawn) * canvas.current!.clientHeight < CREEP) return;
       // The last moving frame may have left a trace, so the first calm one is always drawn.
-      drawn = isMoving ? -1 : state.level;
-      painter.current?.(state);
+      drawn = isMoving ? -1 : state.current.level;
+      painter.current?.(state.current);
     });
     return () => cancelAnimationFrame(frame);
   }, [isStill]);
 
-  return <canvas ref={canvas} className="liquid-canvas" aria-hidden="true" />;
+  return <canvas ref={canvas} className="absolute inset-0 -z-1 size-full" aria-hidden="true" />;
 }
