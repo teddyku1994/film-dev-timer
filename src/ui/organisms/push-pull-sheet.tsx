@@ -12,6 +12,10 @@ import {
   stopsOf,
 } from '@/domain/pushPull';
 import { prefersLessMotion } from '@/lib/motion';
+import { cn } from '@/lib/utils';
+import { Button } from '@/ui/atoms/button';
+import { Note } from '@/ui/atoms/note';
+import { SettingRow } from '@/ui/molecules/setting-row';
 import { Sheet } from '@/ui/molecules/sheet';
 import { TimeField } from '@/ui/molecules/time-field';
 
@@ -37,17 +41,19 @@ function AddRow({ name, added, onAdd }: AddRowProps) {
   }
 
   return (
-    <div className="time-row add-row">
-      <span aria-hidden="true">{name}</span>
-      <div className="add-stops">
+    <SettingRow className="grid-cols-[40px_minmax(0,1fr)] items-start py-2">
+      <span className="leading-12" aria-hidden="true">
+        {name}
+      </span>
+      <div className="grid grid-cols-[repeat(4,minmax(48px,64px))] justify-end gap-2">
         {Array.from({ length: isExpanded ? MAX_STOPS : USUAL_STOPS }, (_, index) => {
           const stops = (index + 1) * direction;
           const isAdded = added.includes(stops);
           return (
-            <button
+            <Button
               key={stops}
               id={addId(stops)}
-              className="button"
+              className={cn('min-h-12 p-0', isAdded && 'cursor-default opacity-40 active:scale-none')}
               aria-label={`Add ${stopsLabel(stops).toLowerCase()}`}
               // Not disabled, so it can take the focus when its times are removed.
               aria-disabled={isAdded}
@@ -55,16 +61,16 @@ function AddRow({ name, added, onAdd }: AddRowProps) {
             >
               {direction > 0 ? '+' : '−'}
               {index + 1}
-            </button>
+            </Button>
           );
         })}
         {!isExpanded && (
-          <button className="button" aria-label={`More ${name.toLowerCase()} stops`} onClick={expand}>
+          <Button className="min-h-12 p-0" aria-label={`More ${name.toLowerCase()} stops`} onClick={expand}>
             More
-          </button>
+          </Button>
         )}
       </div>
-    </div>
+    </SettingRow>
   );
 }
 
@@ -107,24 +113,30 @@ export function PushPullSheet({ profile, onChange, onClose }: Props) {
           <AddRow name="Pull" added={added} onAdd={add} />
         </>
       )}
-      <p className="note push-pull-note">{explain(canAdd, added.length > 0)}</p>
+      <Note className="px-0 pt-1.5">{explain(canAdd, added.length > 0)}</Note>
       {added.map((stops) => (
-        <section className="stops-times" id={timesId(stops)} key={stops}>
-          <div className="time-row">
-            <h3>{stopsLabel(stops)}</h3>
-            <button
-              className="text-button"
+        <section
+          className="mt-4 scroll-mb-[calc(20px+env(safe-area-inset-bottom))] border-t pt-2"
+          id={timesId(stops)}
+          key={stops}
+        >
+          <SettingRow>
+            <h3 className="text-heading font-heading">{stopsLabel(stops)}</h3>
+            <Button
+              variant="destructive"
+              size="compact"
+              className="justify-center"
               aria-label={`Remove ${stopsLabel(stops).toLowerCase()}`}
               onClick={() => remove(stops)}
             >
               Remove
-            </button>
-          </div>
+            </Button>
+          </SettingRow>
           {steps.map((step, index) => {
             const time = step.pushPull?.find((other) => other.stops === stops);
             return (
               time && (
-                <div className="time-row" key={step.id}>
+                <SettingRow key={step.id}>
                   <span aria-hidden="true">{stepLabel(profile, index)}</span>
                   <TimeField
                     label={`${stepLabel(profile, index)}, ${stopsLabel(stops).toLowerCase()}`}
@@ -133,7 +145,7 @@ export function PushPullSheet({ profile, onChange, onClose }: Props) {
                     by={15}
                     onChange={(seconds) => onChange(setStopsTime(steps, step.id, { stops, seconds }))}
                   />
-                </div>
+                </SettingRow>
               )
             );
           })}

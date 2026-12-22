@@ -2,7 +2,9 @@ import { useState } from 'react';
 
 import { CUSTOM_STEP, PRESETS } from '@/domain/presets';
 import { formatTime, type Step } from '@/domain/profile';
-import { Icon } from '@/ui/atoms/icon';
+import { CountBadge } from '@/ui/atoms/count-badge';
+import { Note } from '@/ui/atoms/note';
+import { ListRow } from '@/ui/molecules/list-row';
 import { Sheet } from '@/ui/molecules/sheet';
 
 interface Props {
@@ -17,38 +19,29 @@ export function AddStepsSheet({ onAdd, onAddCustom, onClose }: Props) {
 
   return (
     <Sheet title="Add steps" onClose={onClose}>
-      <p className="note">Tap them in order. The times are only starting points.</p>
-      <ul className="rows">
-        {PRESETS.map((preset) => {
-          const times = added.filter((name) => name === preset.name).length;
-          return (
-            <li key={preset.name}>
-              <button
-                className="row"
-                onClick={() => {
-                  setAdded([...added, preset.name]);
-                  onAdd(preset);
-                }}
-              >
-                <span>{preset.name}</span>
-                <span className="row-value">{formatTime(preset.seconds)}</span>
-                <span className={times > 0 ? 'badge badge-added' : 'badge'}>
-                  {times > 1 ? times : <Icon name={times === 1 ? 'check' : 'plus'} />}
-                </span>
-              </button>
-            </li>
-          );
-        })}
+      <Note>Tap them in order. The times are only starting points.</Note>
+      <ul className="divide-y">
+        {PRESETS.map((preset) => (
+          <li key={preset.name}>
+            <ListRow
+              label={preset.name}
+              onClick={() => {
+                setAdded([...added, preset.name]);
+                onAdd(preset);
+              }}
+            >
+              <span className="text-muted-foreground">{formatTime(preset.seconds)}</span>
+              <CountBadge count={added.filter((name) => name === preset.name).length} />
+            </ListRow>
+          </li>
+        ))}
         <li>
-          <button className="row" onClick={() => onAddCustom(CUSTOM_STEP)}>
-            <span>Custom step</span>
-            <span className="badge">
-              <Icon name="plus" />
-            </span>
-          </button>
+          <ListRow label="Custom step" onClick={() => onAddCustom(CUSTOM_STEP)}>
+            <CountBadge count={0} />
+          </ListRow>
         </li>
       </ul>
-      <p className="visually-hidden" role="status">
+      <p className="sr-only" role="status">
         {added.length > 0 && `Added ${added.at(-1)}. ${added.length} added.`}
       </p>
     </Sheet>

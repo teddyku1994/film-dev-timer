@@ -1,5 +1,8 @@
 import { TEMPERATURE_RANGE } from '@/domain/profile';
 import { useNumberField } from '@/hooks/use-number-field';
+import { FieldHint } from '@/ui/atoms/field-hint';
+import { Input } from '@/ui/atoms/input';
+import { LineField } from '@/ui/molecules/line-field';
 
 interface Props {
   value: number | null;
@@ -10,19 +13,25 @@ interface Props {
 export function TemperatureField({ value, onChange }: Props) {
   const { input, hint } = useNumberField(value, TEMPERATURE_RANGE, onChange);
   return (
-    <label className="line-field">
+    <LineField>
       Temperature
-      <span className="with-unit">
-        <input {...input} aria-label="Temperature in degrees Celsius" placeholder="20" />
-        <span className="unit" aria-hidden="true">
+      <span className="flex items-center gap-2">
+        <Input
+          {...input}
+          variant="filled"
+          className="w-18"
+          aria-label="Temperature in degrees Celsius"
+          placeholder="20"
+        />
+        <span className="text-field font-semibold text-foreground" aria-hidden="true">
           °C
         </span>
       </span>
       {hint && (
-        <span className="field-hint" id={hint.id}>
+        <FieldHint className="pt-1.5 pb-2.5" id={hint.id}>
           {hint.text}
-        </span>
+        </FieldHint>
       )}
-    </label>
+    </LineField>
   );
 }

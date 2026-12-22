@@ -1,3 +1,5 @@
+import { Button } from '@/ui/atoms/button';
+import { Choices } from '@/ui/molecules/choices';
 import { Sheet } from '@/ui/molecules/sheet';
 
 interface Props {
@@ -5,22 +7,22 @@ interface Props {
   body: string;
   confirm: string;
   cancel: string;
+  /** The answer deletes something. */
+  isDestructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmSheet({ title, body, confirm, cancel, onConfirm, onCancel }: Props) {
+export function ConfirmSheet({ title, body, confirm, cancel, isDestructive = false, onConfirm, onCancel }: Props) {
   return (
     <Sheet title={title} isQuestion onClose={onCancel}>
       <p>{body}</p>
-      <div className="choices">
-        <button className="button button-ink" onClick={onConfirm}>
+      <Choices>
+        <Button variant={isDestructive ? 'destructive' : 'inverse'} onClick={onConfirm}>
           {confirm}
-        </button>
-        <button className="button" onClick={onCancel}>
-          {cancel}
-        </button>
-      </div>
+        </Button>
+        <Button onClick={onCancel}>{cancel}</Button>
+      </Choices>
     </Sheet>
   );
 }

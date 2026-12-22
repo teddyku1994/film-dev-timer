@@ -1,7 +1,11 @@
 import { agitationRanges, describeAgitation, USUAL_AGITATION, type Agitation } from '@/domain/agitation';
 import { NO_CHEMISTRY, STEP_RANGE, type Step } from '@/domain/profile';
+import { Note } from '@/ui/atoms/note';
+import { DeleteBar } from '@/ui/molecules/delete-bar';
 import { DilutionField } from '@/ui/molecules/dilution-field';
+import { SettingRow } from '@/ui/molecules/setting-row';
 import { Sheet } from '@/ui/molecules/sheet';
+import { SwitchField } from '@/ui/molecules/switch-field';
 import { TemperatureField } from '@/ui/molecules/temperature-field';
 import { TextField } from '@/ui/molecules/text-field';
 import { TimeField } from '@/ui/molecules/time-field';
@@ -38,19 +42,20 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
         onChange={(name) => onChange({ name })}
       />
 
-      <div className="time-row time-row-main">
+      <SettingRow className="min-h-19 border-b text-muted-foreground">
         <span aria-hidden="true">{step.pushPull ? 'Normal time' : 'Time'}</span>
         <TimeField
           label={`Time for ${label}`}
+          size="lg"
           seconds={step.seconds}
           range={STEP_RANGE}
           by={15}
           onChange={(seconds) => onChange({ seconds })}
         />
-      </div>
+      </SettingRow>
 
-      <fieldset className="chemistry">
-        <legend>Chemistry</legend>
+      <fieldset>
+        <legend className="pt-6.5 pb-0.5 text-heading font-heading">Chemistry</legend>
         <TextField
           label="Product"
           value={chemistry.product}
@@ -68,20 +73,16 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
         />
       </fieldset>
 
-      <fieldset className="agitation">
-        <label className="switch">
-          <span>Agitate</span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={agitation !== null}
-            onChange={(event) => onChange({ agitation: event.target.checked ? USUAL_AGITATION : null })}
-          />
-        </label>
+      <fieldset className="mt-4">
+        <SwitchField
+          label="Agitate"
+          checked={agitation !== null}
+          onChange={(checked) => onChange({ agitation: checked ? USUAL_AGITATION : null })}
+        />
         {agitation && (
           <>
             {AGITATION.map(([key, name]) => (
-              <div className="time-row" key={key}>
+              <SettingRow key={key}>
                 <span aria-hidden="true">{name}</span>
                 <TimeField
                   label={name}
@@ -90,16 +91,16 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
                   by={5}
                   onChange={(seconds) => onChange({ agitation: { ...agitation, [key]: seconds } })}
                 />
-              </div>
+              </SettingRow>
             ))}
-            <p className="note">{describeAgitation({ ...step, seconds: step.seconds - pourOutSeconds }, agitation)}.</p>
+            <Note className="px-0 pt-1.5">
+              {describeAgitation({ ...step, seconds: step.seconds - pourOutSeconds }, agitation)}.
+            </Note>
           </>
         )}
       </fieldset>
 
-      <button className="button button-delete" onClick={onDelete}>
-        Delete step
-      </button>
+      <DeleteBar onClick={onDelete}>Delete step</DeleteBar>
     </Sheet>
   );
 }

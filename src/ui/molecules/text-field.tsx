@@ -1,3 +1,6 @@
+import { Input } from '@/ui/atoms/input';
+import { LineField } from '@/ui/molecules/line-field';
+
 interface Props {
   label: string;
   value: string;
@@ -6,17 +9,9 @@ interface Props {
   onChange: (value: string) => void;
 }
 
-export const TextField = ({ label, value, placeholder, maxLength, onChange }: Props) => (
-  <label className="line-field">
+export const TextField = ({ label, onChange, ...field }: Props) => (
+  <LineField>
     {label}
-    <input
-      className="field"
-      value={value}
-      placeholder={placeholder}
-      maxLength={maxLength}
-      autoComplete="off"
-      enterKeyHint="done"
-      onChange={(event) => onChange(event.target.value)}
-    />
-  </label>
+    <Input {...field} autoComplete="off" enterKeyHint="done" onChange={(event) => onChange(event.target.value)} />
+  </LineField>
 );
