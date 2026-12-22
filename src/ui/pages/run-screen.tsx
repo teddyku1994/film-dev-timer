@@ -103,26 +103,20 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         {pouring ? (
           <TankTitleLines lines={pourLines(profile, entry)} label={entryTitle(profile, entry)} />
         ) : (
-          <TankTitle className={cn(interval && '[@media(max-height:640px)]:line-clamp-1')}>
-            {stepLabel(profile, entry.step)}
-          </TankTitle>
+          <TankTitle className={cn(interval && 'short:line-clamp-1')}>{stepLabel(profile, entry.step)}</TankTitle>
         )}
-        {chemistry && (
-          <TankLine className="mt-1 [@media(max-height:640px)]:truncate [@media(max-height:640px)]:text-body">
-            {chemistry}
-          </TankLine>
-        )}
+        {chemistry && <TankLine className="mt-1 short:truncate short:text-body">{chemistry}</TankLine>}
         <BigTime time={formatTime(secondsLeft(position))} />
         {interval && <Instruction kind={interval.kind} seconds={secondsLeft(interval)} />}
         <p
           className={cn(
-            'grid text-heading leading-[1.3] font-semibold wrap-anywhere [@media(max-height:640px)]:text-body',
+            'grid text-heading leading-[1.3] font-semibold wrap-anywhere short:text-body',
             // Turning the sound back on matters more than what comes next.
-            soundOff && '[@media(max-height:640px)]:hidden',
+            soundOff && 'short:hidden',
           )}
         >
           {nextLine(profile, next)}
-          {!pouring && nextChemistry && <span className="[@media(max-height:640px)]:truncate">{nextChemistry}</span>}
+          {!pouring && nextChemistry && <span className="short:truncate">{nextChemistry}</span>}
         </p>
       </TankBody>
 

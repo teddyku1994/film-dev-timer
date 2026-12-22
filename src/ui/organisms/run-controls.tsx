@@ -22,7 +22,7 @@ interface Props {
 }
 
 const SIDE =
-  'grid min-h-23 place-content-center justify-items-center gap-1 px-1.5 text-control leading-[1.1] [@media(max-height:640px)]:min-h-18';
+  'grid min-h-23 place-content-center justify-items-center gap-1 px-1.5 text-control leading-[1.1] short:min-h-18';
 
 /** No panel behind the buttons, so the liquid can be seen draining to the end. */
 export function RunControls({ session, isPaused, skipping }: Props) {
@@ -49,7 +49,7 @@ export function RunControls({ session, isPaused, skipping }: Props) {
       <Button
         variant="inverse"
         size={null}
-        className="grid size-26 place-content-center rounded-full [@media(max-height:640px)]:size-20"
+        className="grid size-26 place-content-center rounded-full short:size-20"
         aria-label={isPaused ? 'Resume' : 'Pause'}
         onClick={control(isPaused ? 'resume' : 'pause')}
       >
