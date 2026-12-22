@@ -1,63 +1,150 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createLiquidPainter, type LiquidPainter, type LiquidState } from './liquidShader';
 import { prefersLessMotion } from './motion';
-import { nextStrength, WAVE_REACH, waveHeight } from './waves';
+import { nextStrength, type Pour } from './pour';
 
 interface Props {
   /** From 0 to 1. */
   level: number;
   motion: 'still' | 'fill' | 'slide';
   isShaking: boolean;
+  pour?: Pour;
+  /** How long the old chemical takes to run out, before the level starts to rise. */
+  pourOutSeconds: number;
 }
 
-const POINTS = 200;
-/** The far side of the surface moves a little behind the near side. */
-const FAR_SECONDS = 0.22;
-const FLAT = `M0 ${WAVE_REACH}H${POINTS}V${2 * WAVE_REACH}H0Z`;
+/** A stream needs this long to fall the height of the tank. */
+const FALL_SECONDS = 0.6;
+/** At rest the level creeps, so it is only drawn again once it has moved this far, in pixels. */
+const CREEP = 0.25;
 
-function surface(seconds: number, width: number, strength: number) {
-  let path = '';
-  for (let point = 0; point <= POINTS; point++) {
-    const height = strength * waveHeight((point / POINTS) * width, seconds, width);
-    path += `${point ? 'L' : 'M'}${point} ${(WAVE_REACH - height).toFixed(2)}`;
+const SLIDES = {
+  still: { ms: 0, ease: (part: number) => part },
+  fill: { ms: 450, ease: (part: number) => 1 - (1 - part) ** 3 },
+  slide: { ms: 1000, ease: (part: number) => part },
+};
+
+function restingState({ level, pour }: Props): LiquidState {
+  const isPouringIn = pour === 'in';
+  return {
+    level,
+    seconds: 0,
+    strength: 0,
+    runoff: pour === 'out' ? 0 : 1,
+    streamTop: 0,
+    streamBottom: isPouringIn ? 2 : 0,
+    impact: isPouringIn ? 1 : 0,
+  };
+}
+
+/** Moves everything but the level on by `passed` seconds. Returns whether anything is still moving. */
+function stir(state: LiquidState, { isShaking, pour, pourOutSeconds }: Props, passed: number) {
+  state.seconds += passed;
+  const target = isShaking ? 1 : pour ? 0.35 : 0;
+  state.strength = nextStrength(state.strength, target, passed);
+  if (!target && state.strength < 0.01) state.strength = 0;
+
+  // A run that is cut short clears the glass quickly.
+  const runoffSeconds = Math.max(0.1, pourOutSeconds) / (pour === 'out' ? 1 : 4);
+  state.runoff = Math.min(1, state.runoff + passed / runoffSeconds);
+
+  // Falling speeds up: the height grows with the square of the time.
+  const fall = (height: number) => (Math.sqrt(height) + passed / FALL_SECONDS) ** 2;
+  if (pour === 'in') state.streamBottom = Math.min(2, fall(state.streamBottom));
+  else if (state.streamBottom > 0) {
+    state.streamTop = fall(state.streamTop);
+    state.streamBottom = fall(state.streamBottom);
+    if (state.streamTop > 1.2) state.streamTop = state.streamBottom = 0;
   }
-  return `${path}V${2 * WAVE_REACH}H0Z`;
+  const surface = 1 - state.level;
+  const isLanding = state.streamBottom > surface && state.streamTop < surface;
+  state.impact = nextStrength(state.impact, isLanding ? 1 : 0, passed);
+  if (!isLanding && state.impact < 0.01) state.impact = 0;
+
+  return state.strength > 0 || state.runoff < 1 || state.streamBottom > 0 || state.impact > 0;
 }
 
-export function Liquid({ level, motion, isShaking }: Props) {
-  const near = useRef<SVGPathElement>(null);
-  const far = useRef<SVGPathElement>(null);
-  const water = useRef({ seconds: 0, strength: 0 });
-  const isStill = motion === 'still';
+export function Liquid(props: Props) {
+  const [isFlat, setIsFlat] = useState(prefersLessMotion);
+  if (isFlat) {
+    return (
+      <div
+        className={`liquid liquid-${props.motion}`}
+        style={{ transform: `translateY(${(1 - props.level) * 100}%)` }}
+      />
+    );
+  }
+  return <ShadedLiquid {...props} onFail={() => setIsFlat(true)} />;
+}
+
+function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
+  const { level, motion, pour } = props;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const painter = useRef<LiquidPainter>(null);
+  const latest = useRef(props);
+  const [state] = useState(() => restingState(props));
+  const slide = useRef({ from: level, to: level, began: 0, ...SLIDES.still });
 
   useEffect(() => {
-    if (isStill || prefersLessMotion()) return;
+    latest.current = props;
+  });
+
+  useEffect(() => {
+    const element = canvas.current!;
+    const start = () => {
+      painter.current = createLiquidPainter(element);
+      if (painter.current) painter.current(state);
+      else onFail();
+    };
+    // Phones drop the context of an app in the background.
+    const lose = (event: Event) => {
+      event.preventDefault();
+      painter.current = null;
+    };
+    start();
+    const resized = new ResizeObserver(() => painter.current?.(state));
+    resized.observe(element);
+    element.addEventListener('webglcontextlost', lose);
+    element.addEventListener('webglcontextrestored', start);
+    return () => {
+      resized.disconnect();
+      element.removeEventListener('webglcontextlost', lose);
+      element.removeEventListener('webglcontextrestored', start);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pour === 'out' && motion !== 'still') state.runoff = 0;
+  }, [pour]);
+
+  useEffect(() => {
+    slide.current = { from: state.level, to: level, began: performance.now(), ...SLIDES[motion] };
+    if (motion !== 'still') return;
+    state.level = level;
+    painter.current?.(state);
+  }, [level, motion]);
+
+  const isStill = motion === 'still';
+  useEffect(() => {
+    if (isStill) return;
     let last: number | undefined;
+    let drawn = -1;
     let frame = requestAnimationFrame(function draw(now) {
-      const state = water.current;
+      frame = requestAnimationFrame(draw);
       // A page that was in the background resumes where it was.
       const passed = Math.min(0.05, (now - (last ?? now)) / 1000);
       last = now;
-      state.seconds += passed;
-      state.strength = nextStrength(state.strength, isShaking, passed);
-      const isFlat = !isShaking && state.strength < 0.01;
-      if (isFlat) state.strength = 0;
-      const width = near.current!.ownerSVGElement!.clientWidth;
-      near.current!.setAttribute('d', isFlat ? FLAT : surface(state.seconds, width, state.strength));
-      far.current!.setAttribute('d', isFlat ? FLAT : surface(state.seconds - FAR_SECONDS, width, state.strength));
-      if (!isFlat) frame = requestAnimationFrame(draw);
+      const { from, to, began, ms, ease } = slide.current;
+      const part = ms ? Math.min(1, Math.max(0, (now - began) / ms)) : 1;
+      state.level = from + (to - from) * ease(part);
+      const isMoving = stir(state, latest.current, passed);
+      if (!isMoving && Math.abs(state.level - drawn) * canvas.current!.clientHeight < CREEP) return;
+      // The last moving frame may have left a trace, so the first calm one is always drawn.
+      drawn = isMoving ? -1 : state.level;
+      painter.current?.(state);
     });
     return () => cancelAnimationFrame(frame);
-  }, [isShaking, isStill]);
+  }, [isStill]);
 
-  return (
-    <div
-      className={`liquid liquid-${motion}`}
-      style={{ transform: `translateY(${(1 - level) * 100}%)`, '--reach': `${WAVE_REACH}px` } as CSSProperties}
-    >
-      <svg className="surface" viewBox={`0 0 ${POINTS} ${2 * WAVE_REACH}`} preserveAspectRatio="none" aria-hidden="true">
-        <path ref={far} className="surface-far" d={FLAT} />
-        <path ref={near} d={FLAT} />
-      </svg>
-    </div>
-  );
+  return <canvas ref={canvas} className="liquid-canvas" aria-hidden="true" />;
 }

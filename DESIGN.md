@@ -192,7 +192,7 @@ Four choices are pinned by the user and are binding. Only the user changes them.
 1. The theme is a darkroom.
 2. The look is modern and clean, with few cards and little colour.
 3. The palette is silver: grey liquid, white main action, no hue. The user chose it on 2026-12-22 over the earlier safelight orange. A red before that looked like blood.
-4. The motion of the fluid countdown stays: the liquid drains during a step, rocks while agitating, and refills with a falling stream while pouring.
+4. The motion of the fluid countdown stays: the liquid drains during a step, sloshes while agitating, runs off the glass while pouring out, and refills from a falling stream while pouring in.
 
 **Key Characteristics:**
 
@@ -210,7 +210,7 @@ Neutral blacks, greys and off-whites, like a black and white print. The only hue
 
 - **Safelight** (`--safelight`, #ffffff): Pure white, the lamp of this dark room. It fills the main action (Start, Back to films) and a switch that is on. It also marks the field being edited, the text cursor and selected text. Text on it is always On Safelight.
 - **On Safelight** (`--on-safelight`, #0b0b0b): Text and the switch knob on Safelight.
-- **Liquid** (`--liquid`, #5e5e5e): A mid grey, dark enough to carry off-white text. It fills the tank, the pouring stream, and the bar that leads back to a running timer.
+- **Liquid** (`--liquid`, #5e5e5e): A mid grey, dark enough to carry off-white text. It is the middle tone of the tank and the pouring stream, and the fill of the bar that leads back to a running timer.
 
 ### Tertiary
 
@@ -275,7 +275,7 @@ The only breakpoint is for short screens (`max-height: 640px`). It shrinks the r
 
 ## Elevation & Depth
 
-The app is flat. Depth is three tones: Ground for screens, Raised for sheets, and Control for things on top of either. A black backdrop at 72% separates an open sheet from the screen.
+The app is flat, apart from the liquid. Depth is three tones: Ground for screens, Raised for sheets, and Control for things on top of either. A black backdrop at 72% separates an open sheet from the screen.
 
 ### Shadow Vocabulary
 
@@ -289,7 +289,7 @@ The app is flat. Depth is three tones: Ground for screens, Raised for sheets, an
 
 Rows and lines are square and run the full width of the column. Things to press are round: buttons are pills (32px), and icon buttons, step badges and the pause button are circles. Fields that need a fill have 12px corners, the Agitate block 20px, and sheets 28px on the top two corners only.
 
-Icons are drawn as 24px line art in `src/ui/Icon.tsx`, with round ends and a 2.2 stroke. Play and skip are filled. The liquid has straight edges: its surface is one line that tilts.
+Icons are drawn as 24px line art in `src/ui/Icon.tsx`, with round ends and a 2.2 stroke. Play and skip are filled. The liquid is not drawn as an icon or a flat shape: a shader lights it.
 
 ## Components
 
@@ -339,11 +339,13 @@ A pill in Liquid (`.live`), docked above New film while a timer runs. It names t
 The signature component (`.tank`, `src/ui/RunScreen.tsx`). The whole screen is the tank and the liquid fills it from the bottom.
 
 - **Draining:** During a step the level falls from full to empty, moving in a straight 1s slide between updates so it never steps.
-- **Rocking:** While agitating, the surface tilts 4 degrees each way, 0.7s per swing. At rest it lies flat.
-- **Pouring:** Between steps a column of Liquid, 22% wide and 14% from the right edge, falls from the top while the level rises.
+- **Light:** A WebGL 2 shader (`src/ui/liquidShader.ts`) shades the liquid from #6e6e6e at most down to #383838 with depth, with slow folds of light. Only a thin lit edge along the waterline, the stream and the drips goes brighter, to #d0d0d0. `src/ui/colours.test.ts` keeps Text at 4.5:1 on the brightest part under it.
+- **Agitating:** The surface sloshes between the walls, 1.5s there and back, with ripples and bubbles. Afterwards it settles until it lies flat.
+- **Pouring out:** For the first 40% of the time to pour (`POUR_OUT_PART` in `src/ui/pour.ts`) the tank is empty and the old chemical runs down the glass in uneven drips. After a skip, what was left drains away in 1s.
+- **Pouring in:** For the rest, a thin stream curves in from beyond the top right corner, narrows as it falls, and joins the rising level with ripples, splashes and bubbles.
 - **Filling:** At the start of a step the tank fills in 0.45s.
-- **Paused:** Everything holds still where it was.
-- **Reduced motion:** The level jumps from second to second and the surface stays tilted while agitating, without rocking.
+- **Paused:** Everything holds still where it was, and nothing is redrawn. At rest it is redrawn only as the level moves.
+- **Reduced motion:** A flat level in Liquid jumps from second to second, with no waves, drips or stream. Browsers without WebGL 2 get the same flat level, but it slides.
 - **Agitate block:** Off-white with Ground text (`.instruction-agitate`). A filled block means move, plain text means leave the tank alone.
 - **Controls:** Restart and Skip have an icon over a word, with no fill. Pause is a 104px off-white circle between them.
 
@@ -355,7 +357,7 @@ A new screen slides in from the right over 0.26s while the old one moves a quart
 
 ### Do:
 
-- **Do** keep the liquid's four states as they are: draining, rocking, refilling with a falling stream, and holding still when paused.
+- **Do** keep the liquid's five states as they are: draining, sloshing, running off the glass, refilling from a falling stream, and holding still when paused.
 - **Do** use the custom properties in `src/styles.css` for colour, and add any new pair of text and background to `src/ui/colours.test.ts`.
 - **Do** put Text (#f4f4f4) on Liquid and On Safelight (#0b0b0b) on Safelight.
 - **Do** separate rows with a 1px Line and show the value large on the right.

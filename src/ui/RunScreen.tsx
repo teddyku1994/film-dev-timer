@@ -6,6 +6,7 @@ import type { Session } from '../session';
 import { BigTime } from './BigTime';
 import { Icon } from './Icon';
 import { Liquid } from './Liquid';
+import { POUR_OUT_PART, pourAt } from './pour';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -24,12 +25,13 @@ const nextLine = (profile: Profile, next: number) =>
     : 'This is the last step';
 
 /**
- * How full the tank is, from 0 to 1. It drains during a step and refills while pouring. A running
- * level is a second ahead, because the slide towards it takes until the next update.
+ * How full the tank is, from 0 to 1, and which way it is being poured. It drains during a step and
+ * refills while pouring. A running level is a second ahead, because the slide towards it takes until
+ * the next update.
  */
-function levelOf({ phase, entry, elapsed }: Props['position']) {
+function liquidOf({ phase, entry, elapsed }: Props['position']) {
   const shown = Math.min(1, (elapsed + (phase === 'running' ? 1000 : 0)) / (entry.seconds * 1000));
-  return entry.kind === 'step' ? 1 - shown : shown;
+  return entry.kind === 'step' ? { level: 1 - shown } : pourAt(shown);
 }
 
 function motionOf({ phase, entry, elapsed }: Props['position']) {
@@ -58,11 +60,11 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
   return (
     <main className="tank">
       <Liquid
-        level={levelOf(position)}
+        {...liquidOf(position)}
         motion={motionOf(position)}
         isShaking={interval?.kind === 'agitate'}
+        pourOutSeconds={profile.gapSeconds * POUR_OUT_PART - 1}
       />
-      {pouring && <div className="stream" />}
       <header className="top-bar">
         <button className="icon-button" aria-label="Back to films. The timer keeps going" onClick={onBack}>
           <Icon name="down" />

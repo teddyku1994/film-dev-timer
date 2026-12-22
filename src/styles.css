@@ -925,16 +925,20 @@ fieldset {
   -webkit-user-select: none;
 }
 
+/* Drawn by a shader. */
+.liquid-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+/* A flat level for reduced motion and for browsers that cannot run the shader. */
 .liquid {
   position: absolute;
   inset: 0;
   z-index: -1;
-}
-
-.liquid::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--reach) - 1px) 0 0;
   background: var(--liquid);
 }
 
@@ -944,30 +948,6 @@ fieldset {
 
 .liquid-fill {
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* The surface is drawn in a strip around the level. The rest of the liquid starts inside the strip,
-   below the deepest wave, so no gap can open between them. */
-.surface {
-  position: absolute;
-  top: calc(-1 * var(--reach));
-  left: 0;
-  width: 100%;
-  height: calc(2 * var(--reach));
-  fill: var(--liquid);
-}
-
-.surface-far {
-  opacity: 0.55;
-}
-
-/* While pouring, the next chemical falls from the top into the rising level. */
-.stream {
-  position: absolute;
-  inset: 0 14% 0 auto;
-  z-index: -1;
-  width: 22%;
-  background: var(--liquid);
 }
 
 .tank .icon-button {

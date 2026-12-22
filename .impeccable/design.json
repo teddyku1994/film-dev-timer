@@ -407,7 +407,7 @@
       }
     ],
     "dos": [
-      "**Do** keep the liquid's four states as they are: draining, rocking, refilling with a falling stream, and holding still when paused.",
+      "**Do** keep the liquid's five states as they are: draining, sloshing, running off the glass, refilling from a falling stream, and holding still when paused.",
       "**Do** use the custom properties in `src/styles.css` for colour, and add any new pair of text and background to `src/ui/colours.test.ts`.",
       "**Do** put Text (#f4f4f4) on Liquid and On Safelight (#0b0b0b) on Safelight.",
       "**Do** separate rows with a 1px Line and show the value large on the right.",

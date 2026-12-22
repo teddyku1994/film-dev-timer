@@ -40,7 +40,7 @@ The whole process runs by itself and can be followed by ear, including when to a
 
 - Name: Film Timer.
 - Theme: a darkroom, modern and clean, with few cards and little colour.
-- The fluid countdown is the one part of the first design to keep: the liquid drains during a step, rocks while agitating, and refills with a falling stream while pouring. Its colour may change with the theme.
+- The fluid countdown is the one part of the first design to keep: the liquid drains during a step, sloshes while agitating, runs off the glass while pouring out, and refills from a falling stream while pouring in. Its colour may change with the theme.
 
 ## Evidence on Hand
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { GREYS } from './liquidShader';
 
 const css = readFileSync('src/styles.css', 'utf8');
 const cssColour = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))![1];
@@ -25,4 +26,10 @@ it('keeps soft text and the main action readable', () => {
   expect(contrast(cssColour('text-soft'), cssColour('ground'))).toBeGreaterThanOrEqual(4.5);
   expect(contrast(cssColour('text-soft'), cssColour('raised'))).toBeGreaterThanOrEqual(4.5);
   expect(contrast(cssColour('on-safelight'), cssColour('safelight'))).toBeGreaterThanOrEqual(4.5);
+});
+
+it('keeps text readable on the brightest part of the liquid, and shades it around --liquid', () => {
+  const hex = (grey: number) => `#${grey.toString(16).padStart(2, '0').repeat(3)}`;
+  expect(contrast(hex(GREYS.bright), cssColour('text'))).toBeGreaterThanOrEqual(4.5);
+  expect(hex(GREYS.base)).toBe(cssColour('liquid'));
 });
