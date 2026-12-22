@@ -14,13 +14,15 @@ export const stopsLabel = (stops: number) =>
 
 /** Every choice the film has times for, from the strongest pull to the strongest push. */
 export const stopsOf = ({ steps }: Pick<Profile, 'steps'>): number[] =>
-  [...new Set([0, ...steps.flatMap(({ pushPull = [] }) => pushPull.map(({ stops }) => stops))])].sort((a, b) => a - b);
+  [...new Set([0, ...steps.flatMap(({ pushPull = [] }) => pushPull.map(({ stops }) => stops))])].toSorted(
+    (a, b) => a - b,
+  );
 
 const secondsAt = ({ pushPull }: Step, stops: number) => pushPull?.find((time) => time.stops === stops)?.seconds;
 
 const withTime = (step: Step, time: PushPullTime): Step => ({
   ...step,
-  pushPull: [...(step.pushPull ?? []).filter(({ stops }) => stops !== time.stops), time].sort(
+  pushPull: [...(step.pushPull ?? []).filter(({ stops }) => stops !== time.stops), time].toSorted(
     (a, b) => a.stops - b.stops,
   ),
 });

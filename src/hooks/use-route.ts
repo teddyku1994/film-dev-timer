@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { prefersLessMotion } from '@/lib/motion';
@@ -36,13 +36,14 @@ export function useRoute() {
     scrollTo(0, 0);
   }
 
+  const read = useEffectEvent((event: PopStateEvent) => {
+    const change = () => show(location.hash);
+    // After a swipe back, the phone has already moved the screens.
+    if (event.hasUAVisualTransition) change();
+    else slide('back', change);
+  });
+
   useEffect(() => {
-    const read = (event: PopStateEvent) => {
-      const change = () => show(location.hash);
-      // After a swipe back, the phone has already moved the screens.
-      if (event.hasUAVisualTransition) change();
-      else slide('back', change);
-    };
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, []);

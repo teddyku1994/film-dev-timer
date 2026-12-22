@@ -40,6 +40,7 @@ export function intervalsOf({ seconds, agitation }: Agitated): Interval[] {
     start = end;
   };
   add('agitate', agitation.initialSeconds);
+  // oxlint-disable-next-line eslint/no-unmodified-loop-condition -- add() moves start
   while (start < seconds) {
     add('rest', agitation.agitateSeconds > 0 ? agitation.restSeconds : seconds);
     add('agitate', agitation.agitateSeconds);

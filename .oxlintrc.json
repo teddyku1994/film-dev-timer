@@ -28,7 +28,13 @@
       }
     ],
     "unicorn/consistent-function-scoping": "off",
-    "jsx-a11y/prefer-tag-over-role": "off"
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "vitest/expect-expect": [
+      "error",
+      {
+        "assertFunctionNames": ["expect", "expectNoOverlap"]
+      }
+    ]
   },
   "ignorePatterns": [".claude", "dist", "node_modules"]
 }
