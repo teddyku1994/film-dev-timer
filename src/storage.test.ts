@@ -1,0 +1,73 @@
+import { beforeEach, expect, it } from 'vitest';
+import type { Profile } from './domain/profile';
+import { loadProfiles, loadRun, saveProfiles, saveRun } from './storage';
+
+let data: Map<string, string>;
+let store: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+beforeEach(() => {
+  data = new Map();
+  store = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+  };
+});
+
+const film: Profile = {
+  id: 'a',
+  name: 'Tri-X',
+  steps: [{ id: 's', name: 'Developer', seconds: 60, start: 'auto' }],
+};
+const PROFILES = 'film-timer.profiles';
+const RUN = 'film-timer.run';
+
+it('offers the example on first launch and not after the user deletes every film', () => {
+  expect(loadProfiles(store, 1).profiles.map((profile) => profile.name)).toEqual([
+    'Ilford HP5 Plus (example)',
+  ]);
+  saveProfiles(store, []);
+  expect(loadProfiles(store, 1)).toEqual({ profiles: [] });
+});
+
+it('restores what it saved', () => {
+  const run = { profile: film, kind: 'running' as const, segment: 0, startedAt: 5 };
+  saveProfiles(store, [film]);
+  saveRun(store, run);
+  expect(loadProfiles(store, 1)).toEqual({ profiles: [film] });
+  expect(loadRun(store, 1)).toEqual({ run });
+  saveRun(store, null);
+  expect(loadRun(store, 1)).toEqual({ run: null });
+});
+
+it('keeps the readable films, backs up the raw data and says so once', () => {
+  const raw = JSON.stringify([film, { ...film, steps: [{ ...film.steps[0], seconds: 0 }] }]);
+  data.set(PROFILES, raw);
+  expect(loadProfiles(store, 7)).toEqual({ profiles: [film], notice: 'films-unreadable' });
+  expect(data.get(`${PROFILES}.unreadable.7`)).toBe(raw);
+  expect(loadProfiles(store, 8)).toEqual({ profiles: [film] });
+});
+
+it('does not overwrite an earlier backup', () => {
+  data.set(PROFILES, '{first');
+  expect(loadProfiles(store, 1).notice).toBe('films-unreadable');
+  data.set(PROFILES, '{second');
+  expect(loadProfiles(store, 2).notice).toBe('films-unreadable');
+  expect([data.get(`${PROFILES}.unreadable.1`), data.get(`${PROFILES}.unreadable.2`)]).toEqual([
+    '{first',
+    '{second',
+  ]);
+});
+
+it.each([
+  ['not JSON', '{'],
+  ['a segment the film does not have', JSON.stringify({ profile: film, kind: 'waiting', segment: 1 })],
+  ['a missing start time', JSON.stringify({ profile: film, kind: 'running', segment: 0 })],
+  ['an unknown state', JSON.stringify({ profile: film, kind: 'flying', segment: 0 })],
+  ['a film without steps', JSON.stringify({ profile: { ...film, steps: [] }, kind: 'done' })],
+])('backs up a run with %s', (_, raw) => {
+  data.set(RUN, raw);
+  expect(loadRun(store, 3)).toEqual({ run: null, notice: 'run-unreadable' });
+  expect(data.get(`${RUN}.unreadable.3`)).toBe(raw);
+  expect(data.has(RUN)).toBe(false);
+});
