@@ -2,13 +2,7 @@ import type { Interval } from '../domain/agitation';
 import { endOf, type Entry } from '../domain/timeline';
 
 /** When two sounds would overlap, the one further up plays and the other is dropped. */
-const PRIORITY = [
-  'finished',
-  'next',
-  'agitate-start',
-  'agitate-stop',
-  'tick',
-] as const;
+const PRIORITY = ['finished', 'next', 'agitate-start', 'agitate-stop', 'tick'] as const;
 
 export type CueKind = (typeof PRIORITY)[number];
 
@@ -65,8 +59,7 @@ export const CUE_NOTES: Record<CueKind, Note[]> = {
   ],
 };
 
-export const cueEnd = (cue: Cue) =>
-  cue.at + Math.max(...CUE_NOTES[cue.kind].map((note) => note.at + note.seconds));
+export const cueEnd = (cue: Cue) => cue.at + Math.max(...CUE_NOTES[cue.kind].map((note) => note.at + note.seconds));
 
 function agitationCues(begin: number, intervals: Interval[]): Cue[] {
   return intervals.flatMap(({ kind, start, end }): Cue[] => {

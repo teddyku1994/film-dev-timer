@@ -26,8 +26,7 @@ type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export type Notice = 'films-unreadable' | 'run-unreadable' | 'not-saving';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 function isAgitation(value: unknown): value is Agitation {
   if (!isRecord(value)) return false;

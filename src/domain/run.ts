@@ -72,9 +72,7 @@ export function reduce(current: Run | null, action: RunAction, now: number): Run
   const { entry } = position;
   switch (action.type) {
     case 'pause':
-      return run.kind === 'running'
-        ? { profile, kind: 'paused', elapsed: Math.max(0, now - run.startedAt) }
-        : run;
+      return run.kind === 'running' ? { profile, kind: 'paused', elapsed: Math.max(0, now - run.startedAt) } : run;
     case 'resume':
       return run.kind === 'paused' ? runFrom(run.elapsed) : run;
     case 'skip':

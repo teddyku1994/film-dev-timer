@@ -1,5 +1,6 @@
 import { TooltipContent as TooltipContentPrimitive } from '@ui-sdk/react/tooltip';
 import type { ComponentProps } from 'react';
+
 import { cn } from '@/lib/utils';
 
 export { Tooltip, TooltipTrigger } from '@ui-sdk/react/tooltip';

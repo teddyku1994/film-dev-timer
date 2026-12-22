@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+
 import { STEP_RANGE, stepLabel, type Profile, type Step } from '@/domain/profile';
-import { addStops, developingSteps, MAX_STOPS, removeStops, setStopsTime, stopsLabel, stopsOf } from '@/domain/pushPull';
+import {
+  addStops,
+  developingSteps,
+  MAX_STOPS,
+  removeStops,
+  setStopsTime,
+  stopsLabel,
+  stopsOf,
+} from '@/domain/pushPull';
 import { prefersLessMotion } from '@/lib/motion';
 import { Sheet } from '@/ui/molecules/sheet';
 import { TimeField } from '@/ui/molecules/time-field';
@@ -103,7 +112,11 @@ export function PushPullSheet({ profile, onChange, onClose }: Props) {
         <section className="stops-times" id={timesId(stops)} key={stops}>
           <div className="time-row">
             <h3>{stopsLabel(stops)}</h3>
-            <button className="text-button" aria-label={`Remove ${stopsLabel(stops).toLowerCase()}`} onClick={() => remove(stops)}>
+            <button
+              className="text-button"
+              aria-label={`Remove ${stopsLabel(stops).toLowerCase()}`}
+              onClick={() => remove(stops)}
+            >
               Remove
             </button>
           </div>

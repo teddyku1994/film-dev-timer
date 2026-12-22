@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import { CUSTOM_STEP, PRESETS } from '@/domain/presets';
 import { formatTime, type Step } from '@/domain/profile';
 import { Icon } from '@/ui/atoms/icon';

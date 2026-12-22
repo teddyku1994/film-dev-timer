@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
+
 import type { Step } from '@/domain/profile';
 import { prefersLessMotion } from '@/lib/motion';
 import { StepBand } from '@/ui/molecules/step-row';

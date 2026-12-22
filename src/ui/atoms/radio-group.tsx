@@ -1,5 +1,6 @@
 import { Radio, RadioGroup as RadioGroupPrimitive } from '@ui-sdk/react/radio';
 import type { ComponentProps } from 'react';
+
 import { cn } from '@/lib/utils';
 
 export const RadioGroup = ({ className, ...props }: ComponentProps<typeof RadioGroupPrimitive>) => (

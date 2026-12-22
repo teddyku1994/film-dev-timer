@@ -9,8 +9,14 @@ import {
   type Announcements,
   type Modifier,
 } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { useEffect, useRef, useState } from 'react';
+
 import { stepLabel, type Profile, type Step } from '@/domain/profile';
 import { prefersLessMotion } from '@/lib/motion';
 import { LiftedStep, MovableStep } from '@/ui/molecules/step-row';

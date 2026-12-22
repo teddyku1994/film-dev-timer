@@ -20,7 +20,9 @@ const secondsAt = ({ pushPull }: Step, stops: number) => pushPull?.find((time) =
 
 const withTime = (step: Step, time: PushPullTime): Step => ({
   ...step,
-  pushPull: [...(step.pushPull ?? []).filter(({ stops }) => stops !== time.stops), time].sort((a, b) => a.stops - b.stops),
+  pushPull: [...(step.pushPull ?? []).filter(({ stops }) => stops !== time.stops), time].sort(
+    (a, b) => a.stops - b.stops,
+  ),
 });
 
 /** The steps a new push or pull changes: those that have such times already, or else the first developer. */

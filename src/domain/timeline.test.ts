@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { entryTitle, timelineOf, totalSeconds } from './timeline';
 
 const steps = (...durations: number[]) => durations.map((seconds) => ({ seconds, agitation: null }));
@@ -54,7 +55,9 @@ it('takes pouring out early from the end of the step, so the step does not get l
 });
 
 it('pours out for at most half of a short step', () => {
-  const lengths = timelineOf({ gapSeconds: 0, pourOutSeconds: 10, steps: steps(9, 1, 5) }).map(({ seconds }) => seconds);
+  const lengths = timelineOf({ gapSeconds: 0, pourOutSeconds: 10, steps: steps(9, 1, 5) }).map(
+    ({ seconds }) => seconds,
+  );
   expect(lengths).toEqual([5, 4, 1, 5]);
 });
 
@@ -67,6 +70,9 @@ it('names only what is poured when pouring out has its own time', () => {
     steps: ['Developer', 'Fixer'].map((name) => ({ id: name, name, seconds: 9, agitation: null })),
   };
   expect(timelineOf(film).map((entry) => entryTitle(film, entry))).toEqual([
-    'Developer', 'Pour out Developer', 'Pour in Fixer', 'Fixer',
+    'Developer',
+    'Pour out Developer',
+    'Pour in Fixer',
+    'Fixer',
   ]);
 });

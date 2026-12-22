@@ -1,11 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+
 import '@fontsource-variable/sofia-sans-extra-condensed/index.css';
 import './styles.css';
-import { createSession } from '@/session';
-import { loadProfiles, loadRun, phoneStore, saveProfiles, saveRun, type Notice } from '@/storage';
 import { App } from '@/app';
 import { pushHash, RUN_HASH } from '@/hooks/use-route';
+import { createSession } from '@/session';
+import { loadProfiles, loadRun, phoneStore, saveProfiles, saveRun, type Notice } from '@/storage';
 
 let notices: Notice[] = [];
 let render = () => {};

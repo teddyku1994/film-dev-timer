@@ -1,9 +1,4 @@
-import {
-  agitationRanges,
-  describeAgitation,
-  USUAL_AGITATION,
-  type Agitation,
-} from '@/domain/agitation';
+import { agitationRanges, describeAgitation, USUAL_AGITATION, type Agitation } from '@/domain/agitation';
 import { NO_CHEMISTRY, STEP_RANGE, type Step } from '@/domain/profile';
 import { DilutionField } from '@/ui/molecules/dilution-field';
 import { Sheet } from '@/ui/molecules/sheet';

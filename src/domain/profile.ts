@@ -63,8 +63,7 @@ export const newId = () => Date.now().toString(36) + Math.random().toString(36).
 
 export const filmLabel = (profile: Profile) => profile.name.trim() || 'Untitled film';
 
-export const stepLabel = (profile: Profile, index: number) =>
-  profile.steps[index].name.trim() || `Step ${index + 1}`;
+export const stepLabel = (profile: Profile, index: number) => profile.steps[index].name.trim() || `Step ${index + 1}`;
 
 export const NO_CHEMISTRY: Chemistry = {
   product: '',
@@ -81,7 +80,11 @@ export function dilutionText({ chemical, water }: Dilution) {
 /** For example "ID-11, stock, 20°C", or empty when nothing is noted. */
 export const chemistryLine = ({ chemistry }: Pick<Step, 'chemistry'>) =>
   chemistry
-    ? [chemistry.product, dilutionText(chemistry.dilution), chemistry.temperature === null ? '' : `${chemistry.temperature}°C`]
+    ? [
+        chemistry.product,
+        dilutionText(chemistry.dilution),
+        chemistry.temperature === null ? '' : `${chemistry.temperature}°C`,
+      ]
         .map((part) => part.trim())
         .filter(Boolean)
         .join(', ')
@@ -89,8 +92,7 @@ export const chemistryLine = ({ chemistry }: Pick<Step, 'chemistry'>) =>
 
 export const stepCount = (steps: Step[]) => (steps.length === 1 ? '1 step' : `${steps.length} steps`);
 
-export const formatTime = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+export const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /** Reads typed digits from the right, as on a microwave: "730" is 7:30 and "90" is 90 seconds. */
 export function secondsFromDigits(text: string): number {

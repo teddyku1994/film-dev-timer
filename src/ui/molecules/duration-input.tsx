@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from 'react';
-import { Input } from '@/ui/atoms/input';
-import { FieldHint } from '@/ui/atoms/field-hint';
+
 import { formatTime, isWithin, secondsFromDigits, type SecondsRange } from '@/domain/profile';
+import { FieldHint } from '@/ui/atoms/field-hint';
+import { Input } from '@/ui/atoms/input';
 
 interface Props {
   label: string;
@@ -22,7 +23,10 @@ export function DurationInput({ label, seconds, range, size = 'default', onChang
   const invalid = !!draft && !isWithin(range, secondsFromDigits(draft));
 
   function type(text: string) {
-    const digits = text.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 5);
+    const digits = text
+      .replace(/\D/g, '')
+      .replace(/^0+(?=\d)/, '')
+      .slice(0, 5);
     setDraft(digits && `${digits.slice(0, -2) || '0'}:${digits.slice(-2).padStart(2, '0')}`);
     const typed = secondsFromDigits(digits);
     if (digits && isWithin(range, typed)) onChange(typed);

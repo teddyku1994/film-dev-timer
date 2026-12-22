@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
+
 import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '@/domain/profile';
 import { secondsLeft, type Position, type RunAction } from '@/domain/run';
 import { entryTitle, pourLines } from '@/domain/timeline';
+import { outPartOf, pourAt } from '@/lib/pour';
 import type { Session } from '@/session';
 import { BigTime } from '@/ui/atoms/big-time';
 import { Icon } from '@/ui/atoms/icon';
-import { Liquid } from '@/ui/organisms/liquid';
-import { outPartOf, pourAt } from '@/lib/pour';
 import { Sheet } from '@/ui/molecules/sheet';
+import { Liquid } from '@/ui/organisms/liquid';
 
 interface Props {
   session: Session;
@@ -67,7 +68,9 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         {...liquidOf(position)}
         motion={motionOf(position)}
         isShaking={interval?.kind === 'agitate'}
-        pourOutSeconds={pouring && entry.pour !== 'in' ? entry.seconds * outPartOf(entry.pour) - 1 : USUAL_RUNOFF_SECONDS}
+        pourOutSeconds={
+          pouring && entry.pour !== 'in' ? entry.seconds * outPartOf(entry.pour) - 1 : USUAL_RUNOFF_SECONDS
+        }
       />
       <header className="top-bar">
         <button className="icon-button" aria-label="Back to films. The timer keeps going" onClick={onBack}>
@@ -124,7 +127,11 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         >
           <Icon name={paused ? 'play' : 'pause'} />
         </button>
-        <button className="control" aria-label={isPourInNext ? 'Skip to pouring in' : pouring ? 'Start now' : 'Skip step'} onClick={control('skip')}>
+        <button
+          className="control"
+          aria-label={isPourInNext ? 'Skip to pouring in' : pouring ? 'Start now' : 'Skip step'}
+          onClick={control('skip')}
+        >
           <Icon name="skip" />
           {pouring && !isPourInNext ? 'Start now' : 'Skip'}
         </button>

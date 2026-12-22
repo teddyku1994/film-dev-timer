@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { chemistryLine, formatTime, NO_CHEMISTRY, secondsFromDigits, numberFrom, TEMPERATURE_RANGE } from './profile';
 
 it.each([

@@ -38,7 +38,8 @@ const Setting = ({ name, timeLabel, seconds, usual, range, onChange }: SettingPr
 );
 
 function explain(early: boolean, gap: boolean) {
-  if (early && gap) return 'The chime to pour out comes before a step ends. The time between steps is then for pouring in.';
+  if (early && gap)
+    return 'The chime to pour out comes before a step ends. The time between steps is then for pouring in.';
   if (early) return 'The chime to pour out comes before a step ends. The next step starts as you pour it in.';
   if (gap) return 'Pouring starts when a step ends, so the old chemical works a little longer than its time.';
   return 'Each step starts the moment the last one ends.';

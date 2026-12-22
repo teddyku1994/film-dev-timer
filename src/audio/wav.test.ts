@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { timelineOf } from '../domain/timeline';
 import { cueEnd, cuesFor } from './cues';
 import { renderWav, SAMPLE_RATE } from './wav';
@@ -17,8 +18,7 @@ const samples = new Int16Array(wav, 44);
 
 it('writes a header for mono 16-bit 8 kHz PCM that matches the data', () => {
   const view = new DataView(wav);
-  const ascii = (offset: number, length: number) =>
-    String.fromCharCode(...new Uint8Array(wav, offset, length));
+  const ascii = (offset: number, length: number) => String.fromCharCode(...new Uint8Array(wav, offset, length));
   expect([ascii(0, 4), ascii(8, 4), ascii(36, 4)]).toEqual(['RIFF', 'WAVE', 'data']);
   expect(view.getUint32(4, true)).toBe(wav.byteLength - 8);
   expect(view.getUint16(20, true)).toBe(1);

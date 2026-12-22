@@ -40,9 +40,7 @@ export function FilmList({ profiles, live, onOpen, onCreate, onOpenRun, onStop }
               <li key={profile.id}>
                 <button className="film" onClick={() => onOpen(profile.id)}>
                   <span className="film-name">{filmLabel(profile)}</span>
-                  {profile.steps.length > 0 && (
-                    <span className="film-time">{formatTime(totalSeconds(profile))}</span>
-                  )}
+                  {profile.steps.length > 0 && <span className="film-time">{formatTime(totalSeconds(profile))}</span>}
                   <span className="film-chemistry">{mainChemistry(profile)}</span>
                   <span className="film-facts">
                     {profile.steps.length > 0 ? stepCount(profile.steps) : 'No steps yet'}

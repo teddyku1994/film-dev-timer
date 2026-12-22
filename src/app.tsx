@@ -1,5 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+
 import { DEFAULT_GAP_SECONDS, filmLabel, newId, type Profile } from '@/domain/profile';
+import { usePosition } from '@/hooks/use-position';
+import { useRoute } from '@/hooks/use-route';
+import { useWakeLock } from '@/hooks/use-wake-lock';
 import type { Session } from '@/session';
 import type { Notice } from '@/storage';
 import { ConfirmSheet } from '@/ui/organisms/confirm-sheet';
@@ -7,9 +11,6 @@ import { DoneScreen } from '@/ui/pages/done-screen';
 import { FilmList } from '@/ui/pages/film-list';
 import { FilmScreen } from '@/ui/pages/film-screen';
 import { RunScreen } from '@/ui/pages/run-screen';
-import { usePosition } from '@/hooks/use-position';
-import { useRoute } from '@/hooks/use-route';
-import { useWakeLock } from '@/hooks/use-wake-lock';
 
 const NOTICES: Record<Notice, string> = {
   'films-unreadable':

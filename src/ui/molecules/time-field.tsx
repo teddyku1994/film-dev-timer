@@ -1,8 +1,9 @@
 import type { ComponentProps } from 'react';
+
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/atoms/button';
-import { DurationInput } from '@/ui/molecules/duration-input';
 import { Icon } from '@/ui/atoms/icon';
+import { DurationInput } from '@/ui/molecules/duration-input';
 
 interface Props extends ComponentProps<typeof DurationInput> {
   /** Seconds per tap. The buttons land on multiples of it. */

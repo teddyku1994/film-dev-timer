@@ -202,8 +202,19 @@ void main() {
 }`;
 
 const UNIFORMS = [
-  'uSize', 'uScale', 'uLevel', 'uStrength', 'uSwing', 'uFarSwing', 'uRipple',
-  'uFlow', 'uScroll', 'uRunoff', 'uStream', 'uImpact', 'uDrops',
+  'uSize',
+  'uScale',
+  'uLevel',
+  'uStrength',
+  'uSwing',
+  'uFarSwing',
+  'uRipple',
+  'uFlow',
+  'uScroll',
+  'uRunoff',
+  'uStream',
+  'uImpact',
+  'uDrops',
 ] as const;
 
 export type LiquidPainter = (state: LiquidState) => void;
@@ -213,7 +224,10 @@ export function createLiquidPainter(canvas: HTMLCanvasElement): LiquidPainter | 
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, powerPreference: 'low-power' });
   const program = gl?.createProgram();
   if (!gl || !program) return null;
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, FRAGMENT],
+  ] as const) {
     const shader = gl.createShader(type);
     if (!shader) return null;
     gl.shaderSource(shader, source);
@@ -233,9 +247,11 @@ export function createLiquidPainter(canvas: HTMLCanvasElement): LiquidPainter | 
 
   // Phases wrap here, in double precision, so a long run stays smooth on the GPU.
   const swings = (seconds: number) =>
-    [[1, 0], [2, 1.3], [3, 2.1]].map(([count, shift]) =>
-      Math.sin((TURN * seconds * Math.sqrt(count)) / SLOSH_SECONDS + shift),
-    );
+    [
+      [1, 0],
+      [2, 1.3],
+      [3, 2.1],
+    ].map(([count, shift]) => Math.sin((TURN * seconds * Math.sqrt(count)) / SLOSH_SECONDS + shift));
 
   return ({ level, seconds, strength, runoff, streamTop, streamBottom, impact }) => {
     const { clientWidth, clientHeight } = canvas;

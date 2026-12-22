@@ -36,8 +36,7 @@ function addCue(block: Int16Array, blockStart: number, cue: Cue) {
     for (let index = Math.max(0, -start); index < count && start + index < block.length; index++) {
       const time = index / SAMPLE_RATE;
       const envelope =
-        Math.min(1, time / ATTACK_SECONDS, (seconds - time) / RELEASE_SECONDS) *
-        Math.exp((-2.5 * time) / seconds);
+        Math.min(1, time / ATTACK_SECONDS, (seconds - time) / RELEASE_SECONDS) * Math.exp((-2.5 * time) / seconds);
       const phase = 2 * Math.PI * hz * time;
       const wave = (Math.sin(phase) + 0.3 * Math.sin(2 * phase)) / 1.3;
       block[start + index] += Math.round(level * envelope * wave * 32767);

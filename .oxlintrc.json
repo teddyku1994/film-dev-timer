@@ -1,18 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "react",
-    "jsx-a11y",
-    "vitest"
-  ],
-  "jsPlugins": [
-    "eslint-plugin-better-tailwindcss"
-  ],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
+  "jsPlugins": ["eslint-plugin-better-tailwindcss"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -35,17 +24,11 @@
     "import/no-unassigned-import": [
       "error",
       {
-        "allow": [
-          "**/*.css"
-        ]
+        "allow": ["**/*.css"]
       }
     ],
     "unicorn/consistent-function-scoping": "off",
     "jsx-a11y/prefer-tag-over-role": "off"
   },
-  "ignorePatterns": [
-    ".claude",
-    "dist",
-    "node_modules"
-  ]
+  "ignorePatterns": [".claude", "dist", "node_modules"]
 }

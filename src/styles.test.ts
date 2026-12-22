@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+
 import { expect, it } from 'vitest';
+
 import { cn } from '@/lib/utils';
 
 const css = readFileSync('src/styles.css', 'utf8');

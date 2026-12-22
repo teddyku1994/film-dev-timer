@@ -1,5 +1,6 @@
 import { Switch as SwitchPrimitive, SwitchThumb } from '@ui-sdk/react/switch';
 import type { ComponentProps } from 'react';
+
 import { cn } from '@/lib/utils';
 
 export const Switch = ({ className, ...props }: ComponentProps<typeof SwitchPrimitive>) => (

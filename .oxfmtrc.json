@@ -4,5 +4,13 @@
   "singleQuote": true,
   "sortImports": true,
   "sortTailwindcss": { "stylesheet": "./src/styles.css", "functions": ["cn", "cva"] },
-  "ignorePatterns": [".claude", ".impeccable", "dist", "pnpm-lock.yaml", "package-lock.json", "skills-lock.json", "*.md"]
+  "ignorePatterns": [
+    ".claude",
+    ".impeccable",
+    "dist",
+    "pnpm-lock.yaml",
+    "package-lock.json",
+    "skills-lock.json",
+    "*.md"
+  ]
 }

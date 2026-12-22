@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+
 import { expect, it } from 'vitest';
+
 import { GREYS } from '@/lib/liquid-shader';
 
 const css = readFileSync('src/styles.css', 'utf8');

@@ -1,4 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
+
 import type { Profile } from './domain/profile';
 import { loadProfiles, loadRun, saveProfiles, saveRun } from './storage';
 
@@ -18,15 +19,15 @@ const film: Profile = {
   id: 'a',
   name: 'Tri-X',
   gapSeconds: 20,
-  steps: [{ id: 's', name: 'Developer', seconds: 60, agitation: { initialSeconds: 60, restSeconds: 25, agitateSeconds: 5 } }],
+  steps: [
+    { id: 's', name: 'Developer', seconds: 60, agitation: { initialSeconds: 60, restSeconds: 25, agitateSeconds: 5 } },
+  ],
 };
 const PROFILES = 'film-timer.profiles';
 const RUN = 'film-timer.run';
 
 it('offers the example on first launch and not after the user deletes every film', () => {
-  expect(loadProfiles(store, 1).profiles.map((profile) => profile.name)).toEqual([
-    'Ilford HP5 Plus (example)',
-  ]);
+  expect(loadProfiles(store, 1).profiles.map((profile) => profile.name)).toEqual(['Ilford HP5 Plus (example)']);
   saveProfiles(store, []);
   expect(loadProfiles(store, 1)).toEqual({ profiles: [] });
 });
@@ -45,7 +46,17 @@ it('restores chemistry and notes', () => {
   const noted: Profile = {
     ...film,
     notes: 'Pushed one stop',
-    steps: [{ ...film.steps[0], chemistry: { product: 'ID-11', dilution: { chemical: 1, water: 1.5 }, temperature: 20.5 }, pushPull: [{ stops: -9, seconds: 30 }, { stops: 1, seconds: 90 }, { stops: 5, seconds: 200 }] }],
+    steps: [
+      {
+        ...film.steps[0],
+        chemistry: { product: 'ID-11', dilution: { chemical: 1, water: 1.5 }, temperature: 20.5 },
+        pushPull: [
+          { stops: -9, seconds: 30 },
+          { stops: 1, seconds: 90 },
+          { stops: 5, seconds: 200 },
+        ],
+      },
+    ],
     pourOutSeconds: 10,
   };
   const run = { profile: noted, kind: 'paused' as const, elapsed: 5 };
@@ -74,7 +85,9 @@ it.each([
   data.set(PROFILES, JSON.stringify([withChemistry('1+50', text)]));
   data.set(RUN, JSON.stringify({ profile: withChemistry('1+50', text), kind: 'running', startedAt: 5 }));
   expect(loadProfiles(store, 1)).toEqual({ profiles: [withChemistry(DILUTED, temperature)] });
-  expect(loadRun(store, 1)).toEqual({ run: { profile: withChemistry(DILUTED, temperature), kind: 'running', startedAt: 5 } });
+  expect(loadRun(store, 1)).toEqual({
+    run: { profile: withChemistry(DILUTED, temperature), kind: 'running', startedAt: 5 },
+  });
 });
 
 it.each(['68°F', '68', 'room'])('keeps the old temperature %j in the notes instead of guessing', (text) => {
@@ -125,10 +138,7 @@ it('does not overwrite an earlier backup', () => {
   expect(loadProfiles(store, 1).notice).toBe('films-unreadable');
   data.set(PROFILES, '{second');
   expect(loadProfiles(store, 2).notice).toBe('films-unreadable');
-  expect([data.get(`${PROFILES}.unreadable.1`), data.get(`${PROFILES}.unreadable.2`)]).toEqual([
-    '{first',
-    '{second',
-  ]);
+  expect([data.get(`${PROFILES}.unreadable.1`), data.get(`${PROFILES}.unreadable.2`)]).toEqual(['{first', '{second']);
 });
 
 it.each([

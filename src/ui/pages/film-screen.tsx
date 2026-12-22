@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
+
 import { EXAMPLE_ID } from '@/domain/presets';
 import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step } from '@/domain/profile';
 import { developedAt, stopsLabel, stopsOf } from '@/domain/pushPull';
 import { pourOutOf, totalSeconds } from '@/domain/timeline';
+import { prefersLessMotion } from '@/lib/motion';
 import type { Session } from '@/session';
+import { Icon } from '@/ui/atoms/icon';
 import { AddStepsSheet } from '@/ui/organisms/add-steps-sheet';
 import { ConfirmSheet } from '@/ui/organisms/confirm-sheet';
 import { DetailsSheet } from '@/ui/organisms/details-sheet';
-import { timesNote } from '@/ui/pages/film-list';
-import { Icon } from '@/ui/atoms/icon';
-import { prefersLessMotion } from '@/lib/motion';
 import { PourSettings } from '@/ui/organisms/pour-settings';
 import { PushPullSheet } from '@/ui/organisms/push-pull-sheet';
 import { SoundsSheet } from '@/ui/organisms/sounds-sheet';
 import { StepList } from '@/ui/organisms/step-list';
 import { StepSheet } from '@/ui/organisms/step-sheet';
+import { timesNote } from '@/ui/pages/film-list';
 
 type OpenSheet =
   | { kind: 'details'; isNew: boolean }
@@ -85,7 +86,11 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
         </div>
       </header>
       <h1>{filmLabel(profile)}</h1>
-      {!isEmpty && <p className="film-total">{formatTime(totalSeconds(film))} in total{profile.gapSeconds > 0 && ' with pouring'}</p>}
+      {!isEmpty && (
+        <p className="film-total">
+          {formatTime(totalSeconds(film))} in total{profile.gapSeconds > 0 && ' with pouring'}
+        </p>
+      )}
       {profile.notes?.trim() && <p className="film-notes">{profile.notes.trim()}</p>}
 
       {choices.length > 1 && (

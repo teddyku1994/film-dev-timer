@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import type { Profile } from './profile';
 import { positionAt, reduce, settle, type Run, type RunAction } from './run';
 
@@ -17,8 +18,7 @@ const START = 1_000_000;
 const at = (seconds: number) => START + seconds * 1000;
 const running: Run = { profile: film, kind: 'running', startedAt: START };
 
-const act = (run: Run | null, type: Exclude<RunAction['type'], 'start'>, now: number) =>
-  reduce(run, { type }, now);
+const act = (run: Run | null, type: Exclude<RunAction['type'], 'start'>, now: number) => reduce(run, { type }, now);
 
 /** For example "running gap 1, 5 of 20 s". */
 function where(run: Run | null, now: number) {

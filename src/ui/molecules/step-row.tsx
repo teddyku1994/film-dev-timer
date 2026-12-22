@@ -1,8 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable';
+
 import { agitationBrief } from '@/domain/agitation';
 import { chemistryLine, formatTime, type Step } from '@/domain/profile';
-import { Icon } from '@/ui/atoms/icon';
 import { prefersLessMotion } from '@/lib/motion';
+import { Icon } from '@/ui/atoms/icon';
 
 interface Props {
   step: Step;
@@ -33,8 +34,10 @@ const MovableContent = ({ step, label }: Props) => (
 );
 
 export function MovableStep({ step, label }: Props) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: step.id, transition: prefersLessMotion() ? null : undefined });
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: step.id,
+    transition: prefersLessMotion() ? null : undefined,
+  });
 
   return (
     <li
