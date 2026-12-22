@@ -174,6 +174,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
           title="Delete this film?"
           body="Its steps, times and notes will be gone for good."
           confirm="Delete film"
+          isDestructive
           cancel="Keep film"
           onConfirm={onDelete}
           onCancel={close}

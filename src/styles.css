@@ -1,8 +1,7 @@
 @layer ui-sdk;
-@layer theme, base, legacy, components, utilities;
+@layer theme, base, components, utilities;
 
 @import 'tailwindcss' source('.');
-@import './legacy.css' layer(legacy);
 
 /* A short phone. The run screen shrinks to keep everything in view. */
 @custom-variant short (@media (max-height: 640px));

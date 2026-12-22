@@ -310,7 +310,7 @@ Large, round and calm. All are variants of `src/ui/atoms/button.tsx`. They give 
 - **Inverse** (`inverse`): Foreground fill with Background text. It is the first answer in a question sheet and the button that turns the sound back on.
 - **Ghost** (`ghost`, size `compact`): No fill, 48px high. Push / pull, Edit details, Add steps, Reorder, Done.
 - **Icon** (`ghost` or `subtle`, size `icon`): 48px circles, 56px on the run screen. Every one has a spoken label.
-- **Delete** (`destructive`): Destructive fill, same shape as Secondary, 16px below what is above it at the end of a sheet. In a question sheet it takes the place of Inverse. Remove, beside a push or pull, is a 48px pill. Stopping a timer deletes nothing, so it is never red.
+- **Delete** (`destructive`): Destructive fill. Delete film and Delete step are a square bar (`delete-bar.tsx`) that fills the bottom of the sheet from edge to edge, 60px high plus the phone's safe area and 16px below what is above it. In a question sheet it is a pill in the place of Inverse. Remove, beside a push or pull, is a 48px pill. Stopping a timer deletes nothing, so it is never red.
 - **Pressed:** Filled buttons, the run controls and the live bar shrink to 97% in 0.18s. Ghost buttons get a 12% off-white fill, and minus and plus turn Secondary.
 - **Focus:** A 3px Foreground outline, 3px outside the shape. On rows it sits 3px inside.
 - **Disabled:** 40% opacity, used by minus and plus at the end of their range, and by a push or pull that is already added.
