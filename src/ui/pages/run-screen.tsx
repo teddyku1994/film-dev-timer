@@ -1,14 +1,20 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '@/domain/profile';
-import { secondsLeft, type Position, type RunAction } from '@/domain/run';
+import { secondsLeft, type Position } from '@/domain/run';
 import { entryTitle, pourLines } from '@/domain/timeline';
 import { outPartOf, pourAt } from '@/lib/pour';
+import { cn } from '@/lib/utils';
 import type { Session } from '@/session';
 import { BigTime } from '@/ui/atoms/big-time';
+import { Button } from '@/ui/atoms/button';
 import { Icon } from '@/ui/atoms/icon';
-import { Sheet } from '@/ui/molecules/sheet';
+import { Instruction } from '@/ui/molecules/instruction';
 import { Liquid } from '@/ui/organisms/liquid';
+import { RunControls } from '@/ui/organisms/run-controls';
+import { RunMenuSheet } from '@/ui/organisms/run-menu-sheet';
+import { TopBar } from '@/ui/templates/screen';
+import { Tank, TankBody, TankLine, TankTitle, TankTitleLines } from '@/ui/templates/tank';
 
 interface Props {
   session: Session;
@@ -18,7 +24,6 @@ interface Props {
   onBack: () => void;
 }
 
-const ONE_TAP_MS = 500;
 /** Outside a pour, this lets the drips of one that was skipped clear in about a second. */
 const USUAL_RUNOFF_SECONDS = 4;
 
@@ -44,7 +49,6 @@ function motionOf({ phase, entry, elapsed }: Props['position']) {
 
 export function RunScreen({ session, profile, position, soundOff, onBack }: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const lastTap = useRef(Date.now());
   const { entry, interval } = position;
   const paused = position.phase === 'paused';
   const pouring = entry.kind === 'gap';
@@ -54,16 +58,8 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
   const next = pouring ? entry.next : entry.step + 1;
   const nextChemistry = next < profile.steps.length && chemistryLine(profile.steps[next]);
 
-  /** Wet hands tap twice, and these controls appear under the button that starts a run. */
-  const control = (type: Exclude<RunAction['type'], 'start'>) => () => {
-    const now = Date.now();
-    if (now - lastTap.current < ONE_TAP_MS) return;
-    lastTap.current = now;
-    session.dispatch({ type });
-  };
-
   return (
-    <main className="tank">
+    <Tank>
       <Liquid
         {...liquidOf(position)}
         motion={motionOf(position)}
@@ -72,99 +68,85 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
           pouring && entry.pour !== 'in' ? entry.seconds * outPartOf(entry.pour) - 1 : USUAL_RUNOFF_SECONDS
         }
       />
-      <header className="top-bar">
-        <button className="icon-button" aria-label="Back to films. The timer keeps going" onClick={onBack}>
+      <TopBar>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-14"
+          aria-label="Back to films. The timer keeps going"
+          onClick={onBack}
+        >
           <Icon name="down" />
-        </button>
-        <p className="tank-film">{filmLabel(profile)}</p>
-        <button className="icon-button" aria-label="Start over or stop" onClick={() => setIsMenuOpen(true)}>
+        </Button>
+        <p className="flex-1 truncate text-center font-semibold">{filmLabel(profile)}</p>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-14"
+          aria-label="Start over or stop"
+          onClick={() => setIsMenuOpen(true)}
+        >
           <Icon name="more" />
-        </button>
-      </header>
+        </Button>
+      </TopBar>
       {soundOff && (
-        <button className="button button-ink" onClick={session.restoreSound}>
+        <Button variant="inverse" onClick={session.restoreSound}>
           <Icon name="sound" />
           Turn the sound back on
-        </button>
+        </Button>
       )}
 
-      <div className="tank-body">
-        <p className="tank-state" role="status">
+      <TankBody>
+        <p className="text-status leading-[1.3] font-semibold" role="status">
           {paused ? 'Paused' : pouring ? 'Time to pour' : `Step ${entry.step + 1} of ${profile.steps.length}`}
         </p>
         {pouring ? (
-          <h1 className="pour" aria-label={entryTitle(profile, entry)}>
-            {pourLines(profile, entry).map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </h1>
+          <TankTitleLines lines={pourLines(profile, entry)} label={entryTitle(profile, entry)} />
         ) : (
-          <h1 className={interval && 'agitated'}>{stepLabel(profile, entry.step)}</h1>
+          <TankTitle className={cn(interval && '[@media(max-height:640px)]:line-clamp-1')}>
+            {stepLabel(profile, entry.step)}
+          </TankTitle>
         )}
-        {chemistry && <p className="tank-chemistry">{chemistry}</p>}
-        <BigTime seconds={secondsLeft(position)} />
-        {interval && (
-          <p className={`instruction instruction-${interval.kind}`}>
-            <span role="status">{interval.kind === 'agitate' ? 'Agitate' : 'Rest'}</span>
-            <span className="instruction-time">{formatTime(secondsLeft(interval))}</span>
-          </p>
+        {chemistry && (
+          <TankLine className="mt-1 [@media(max-height:640px)]:truncate [@media(max-height:640px)]:text-body">
+            {chemistry}
+          </TankLine>
         )}
-        <p className="tank-next">
+        <BigTime time={formatTime(secondsLeft(position))} />
+        {interval && <Instruction kind={interval.kind} seconds={secondsLeft(interval)} />}
+        <p
+          className={cn(
+            'grid text-heading leading-[1.3] font-semibold wrap-anywhere [@media(max-height:640px)]:text-body',
+            // Turning the sound back on matters more than what comes next.
+            soundOff && '[@media(max-height:640px)]:hidden',
+          )}
+        >
           {nextLine(profile, next)}
-          {!pouring && nextChemistry && <span>{nextChemistry}</span>}
+          {!pouring && nextChemistry && <span className="[@media(max-height:640px)]:truncate">{nextChemistry}</span>}
         </p>
-      </div>
+      </TankBody>
 
-      <div className="tank-controls">
-        <button className="control" aria-label="Restart step" onClick={control('restart-step')}>
-          <Icon name="restart" />
-          Restart
-        </button>
-        <button
-          className="control control-main"
-          aria-label={paused ? 'Resume' : 'Pause'}
-          onClick={control(paused ? 'resume' : 'pause')}
-        >
-          <Icon name={paused ? 'play' : 'pause'} />
-        </button>
-        <button
-          className="control"
-          aria-label={isPourInNext ? 'Skip to pouring in' : pouring ? 'Start now' : 'Skip step'}
-          onClick={control('skip')}
-        >
-          <Icon name="skip" />
-          {pouring && !isPourInNext ? 'Start now' : 'Skip'}
-        </button>
-      </div>
+      <RunControls
+        session={session}
+        isPaused={paused}
+        skipping={isPourInNext ? 'pour-out' : pouring ? 'pour' : 'step'}
+      />
 
       {isMenuOpen && (
-        <Sheet title="End this run?" isQuestion onClose={() => setIsMenuOpen(false)}>
-          <p>{!paused && 'The timer keeps going until you choose. '}An ended run cannot be picked up again.</p>
-          <div className="choices">
-            <button
-              className="button button-ink"
-              onClick={() => {
-                session.dispatch({ type: 'stop' });
-                onBack();
-              }}
-            >
-              Stop the timer
-            </button>
-            <button
-              className="button"
-              onClick={() => {
-                session.dispatch({ type: 'start-over' });
-                setIsMenuOpen(false);
-              }}
-            >
-              Start over with {stepLabel(profile, 0)}
-            </button>
-            <button className="button" onClick={() => setIsMenuOpen(false)}>
-              Keep going
-            </button>
-          </div>
-        </Sheet>
+        <RunMenuSheet
+          isPaused={paused}
+          firstStep={stepLabel(profile, 0)}
+          onStop={() => {
+            session.dispatch({ type: 'stop' });
+            onBack();
+          }}
+          onStartOver={() => {
+            session.dispatch({ type: 'start-over' });
+            setIsMenuOpen(false);
+          }}
+          onClose={() => setIsMenuOpen(false)}
+        />
       )}
-    </main>
+    </Tank>
   );
 }
