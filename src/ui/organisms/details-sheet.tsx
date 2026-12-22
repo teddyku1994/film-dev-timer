@@ -1,4 +1,7 @@
 import type { Profile } from '@/domain/profile';
+import { Button } from '@/ui/atoms/button';
+import { Textarea } from '@/ui/atoms/textarea';
+import { LineField } from '@/ui/molecules/line-field';
 import { Sheet } from '@/ui/molecules/sheet';
 import { TextField } from '@/ui/molecules/text-field';
 
@@ -20,21 +23,20 @@ export function DetailsSheet({ profile, isNew, onChange, onDelete, onClose }: Pr
         maxLength={60}
         onChange={(name) => onChange({ name })}
       />
-      <label className="line-field line-notes">
+      <LineField isStacked>
         Notes
-        <textarea
-          className="field"
+        <Textarea
           rows={4}
           value={profile.notes ?? ''}
           placeholder="Anything to remember for next time"
           maxLength={1000}
           onChange={(event) => onChange({ notes: event.target.value })}
         />
-      </label>
+      </LineField>
       {!isNew && (
-        <button className="button button-delete" onClick={onDelete}>
+        <Button variant="plain" className="text-primary" onClick={onDelete}>
           Delete film
-        </button>
+        </Button>
       )}
     </Sheet>
   );

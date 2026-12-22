@@ -12,14 +12,13 @@ export function useNumberField(value: number | null, range: Range, onChange: (va
   return {
     hint: invalid && { id: hintId, text: `Use ${range.min} to ${range.max}, with at most one decimal` },
     input: {
-      className: 'field',
       inputMode: 'decimal' as const,
       autoComplete: 'off',
       enterKeyHint: 'done' as const,
       maxLength: 5,
       'aria-invalid': invalid,
       'aria-describedby': invalid ? hintId : undefined,
-      value: draft ?? value ?? '',
+      value: draft ?? value?.toString() ?? '',
       onFocus: () => {
         before.current = value;
       },

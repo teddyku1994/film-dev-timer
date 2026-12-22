@@ -1,5 +1,6 @@
 import type { CueKind } from '@/audio/cues';
 import { Icon } from '@/ui/atoms/icon';
+import { ListRow } from '@/ui/molecules/list-row';
 import { Sheet } from '@/ui/molecules/sheet';
 
 const SOUNDS: [string, CueKind[]][] = [
@@ -18,13 +19,12 @@ interface Props {
 export function SoundsSheet({ onPlay, onClose }: Props) {
   return (
     <Sheet title="Test sounds" onClose={onClose}>
-      <ul className="rows">
+      <ul className="divide-y">
         {SOUNDS.map(([label, kinds]) => (
           <li key={label}>
-            <button className="row" onClick={() => onPlay(kinds)}>
-              <span>{label}</span>
+            <ListRow label={label} onClick={() => onPlay(kinds)}>
               <Icon name="play" />
-            </button>
+            </ListRow>
           </li>
         ))}
       </ul>
