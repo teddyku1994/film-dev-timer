@@ -1,10 +1,13 @@
 import { useId, useRef, useState } from 'react';
-import { formatTime, isWithin, secondsFromDigits, type SecondsRange } from '../domain/profile';
+import { Input } from '@/ui/atoms/input';
+import { FieldHint } from '@/ui/atoms/field-hint';
+import { formatTime, isWithin, secondsFromDigits, type SecondsRange } from '@/domain/profile';
 
 interface Props {
   label: string;
   seconds: number;
   range: SecondsRange;
+  size?: 'default' | 'lg';
   onChange: (seconds: number) => void;
 }
 
@@ -12,7 +15,7 @@ interface Props {
  * Digits fill in from the right, because phone number pads have no colon. The field empties on
  * focus, with the current time as its placeholder, because Safari ignores a select() on focus.
  */
-export function DurationInput({ label, seconds, range, onChange }: Props) {
+export function DurationInput({ label, seconds, range, size = 'default', onChange }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const before = useRef(seconds);
   const hintId = useId();
@@ -26,9 +29,10 @@ export function DurationInput({ label, seconds, range, onChange }: Props) {
   }
 
   return (
-    <div className="duration">
-      <input
-        className="field"
+    <div className="contents">
+      <Input
+        variant="filled"
+        className={size === 'lg' ? 'h-14 text-sheet-title font-title' : 'text-heading font-bold'}
         inputMode="numeric"
         autoComplete="off"
         aria-label={label}
@@ -47,9 +51,9 @@ export function DurationInput({ label, seconds, range, onChange }: Props) {
         }}
       />
       {invalid && (
-        <p className="field-hint" id={hintId}>
+        <FieldHint className="row-start-2" id={hintId}>
           Use {formatTime(range.min)} to {formatTime(range.max)}
-        </p>
+        </FieldHint>
       )}
     </div>
   );

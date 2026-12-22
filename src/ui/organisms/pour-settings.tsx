@@ -5,8 +5,8 @@ import {
   POUR_OUT_RANGE,
   type Profile,
   type SecondsRange,
-} from '../domain/profile';
-import { TimeField } from './TimeField';
+} from '@/domain/profile';
+import { TimeField } from '@/ui/molecules/time-field';
 
 interface SettingProps {
   name: string;

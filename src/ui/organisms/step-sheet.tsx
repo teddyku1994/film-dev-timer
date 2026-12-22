@@ -3,13 +3,13 @@ import {
   describeAgitation,
   USUAL_AGITATION,
   type Agitation,
-} from '../domain/agitation';
-import { NO_CHEMISTRY, STEP_RANGE, type Step } from '../domain/profile';
-import { DilutionField } from './DilutionField';
-import { Sheet } from './Sheet';
-import { TemperatureField } from './TemperatureField';
-import { TextField } from './TextField';
-import { TimeField } from './TimeField';
+} from '@/domain/agitation';
+import { NO_CHEMISTRY, STEP_RANGE, type Step } from '@/domain/profile';
+import { DilutionField } from '@/ui/molecules/dilution-field';
+import { Sheet } from '@/ui/molecules/sheet';
+import { TemperatureField } from '@/ui/molecules/temperature-field';
+import { TextField } from '@/ui/molecules/text-field';
+import { TimeField } from '@/ui/molecules/time-field';
 
 const AGITATION: [keyof Agitation, string][] = [
   ['initialSeconds', 'Agitate first'],

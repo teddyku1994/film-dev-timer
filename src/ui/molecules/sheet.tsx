@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from 'react';
-import { prefersLessMotion } from './motion';
+import { useRef, type ReactNode } from 'react';
+import { Button } from '@/ui/atoms/button';
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/ui/atoms/drawer';
 
 interface Props {
   title: string;
@@ -12,78 +13,25 @@ interface Props {
   children: ReactNode;
 }
 
-const DISMISS_PX = 90;
-/** As long as the closing slide in styles.css. */
-const CLOSING_MS = 200;
-
-/**
- * Slides up from the bottom. A native dialog, so the phone's back button and Escape close it. It
- * also closes with Done, with a tap beside it, and by pulling its head down.
- */
+/** Slides up from the bottom. Only its head can be pulled down, as its content scrolls. */
 export function Sheet({ title, onClose, isQuestion = false, startTyping = false, children }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const pullFrom = useRef<number | null>(null);
-  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const titleId = useId();
-
-  useEffect(() => {
-    const element = dialog.current!;
-    if (!element.open) element.showModal();
-    if (startTyping) element.querySelector('input')?.focus();
-    return () => clearTimeout(closing.current);
-  }, []);
-
-  const pulled = (event: PointerEvent) =>
-    pullFrom.current === null ? 0 : Math.max(0, event.clientY - pullFrom.current);
-
-  function release(event: PointerEvent) {
-    const distance = event.type === 'pointerup' ? pulled(event) : 0;
-    pullFrom.current = null;
-    dialog.current!.style.translate = '';
-    if (distance > DISMISS_PX) dialog.current!.close();
-  }
+  const content = useRef<HTMLDivElement>(null);
 
   return (
-    <dialog
-      ref={dialog}
-      className="sheet"
-      aria-labelledby={titleId}
-      onClose={() => {
-        closing.current = setTimeout(onClose, prefersLessMotion() ? 0 : CLOSING_MS);
-      }}
-      onClick={(event) => event.target === dialog.current && dialog.current.close()}
-    >
-      <div className="sheet-body">
-        <header
-          className="sheet-head"
-          onPointerDown={(event) => {
-            if ((event.target as Element).closest('button')) return;
-            pullFrom.current = event.clientY;
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={(event) => {
-            if (pullFrom.current !== null) dialog.current!.style.translate = `0 ${pulled(event)}px`;
-          }}
-          onPointerUp={release}
-          onPointerCancel={release}
-        >
-          <h2 id={titleId}>{title}</h2>
-          {!isQuestion && (
-            <button className="text-button" onClick={() => dialog.current?.close()}>
-              Done
-            </button>
-          )}
+    <Drawer defaultOpen driver="pointer" onOpenChangeComplete={(isOpen) => !isOpen && onClose()}>
+      <DrawerContent initialFocus={startTyping ? () => content.current?.querySelector('input') ?? null : 'auto'}>
+        <header className="relative flex min-h-19 flex-none cursor-grab touch-none items-center justify-between gap-3 pt-5 pr-2 pb-2 pl-5 before:absolute before:top-2 before:left-[calc(50%-20px)] before:h-1.25 before:w-10 before:rounded-full before:bg-control-border">
+          <DrawerTitle>{title}</DrawerTitle>
+          {!isQuestion && <DrawerClose render={<Button variant="ghost" size="compact" />}>Done</DrawerClose>}
         </header>
         <div
-          className="sheet-content"
-          onKeyDown={(event) => {
-            // "Done" on the phone's keyboard puts the keyboard away.
-            if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.target.blur();
-          }}
+          ref={content}
+          data-drawer-no-drag
+          className="grid scrollbar-none auto-rows-max grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain px-5 pb-[calc(20px+env(safe-area-inset-bottom))]"
         >
           {children}
         </div>
-      </div>
-    </dialog>
+      </DrawerContent>
+    </Drawer>
   );
 }

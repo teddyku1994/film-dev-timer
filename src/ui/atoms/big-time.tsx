@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { formatTime } from '../domain/profile';
+import { formatTime } from '@/domain/profile';
 
 /** Widths in Sofia Sans Extra Condensed at weight 800, less the blank edge of the outer digits. */
 const DIGIT_EM = 0.46;

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { STEP_RANGE, stepLabel, type Profile, type Step } from '../domain/profile';
-import { addStops, developingSteps, MAX_STOPS, removeStops, setStopsTime, stopsLabel, stopsOf } from '../domain/pushPull';
-import { prefersLessMotion } from './motion';
-import { Sheet } from './Sheet';
-import { TimeField } from './TimeField';
+import { STEP_RANGE, stepLabel, type Profile, type Step } from '@/domain/profile';
+import { addStops, developingSteps, MAX_STOPS, removeStops, setStopsTime, stopsLabel, stopsOf } from '@/domain/pushPull';
+import { prefersLessMotion } from '@/lib/motion';
+import { Sheet } from '@/ui/molecules/sheet';
+import { TimeField } from '@/ui/molecules/time-field';
 
 /** How many stops each row shows before "More". */
 const USUAL_STOPS = 3;

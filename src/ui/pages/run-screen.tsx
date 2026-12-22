@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
-import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '../domain/profile';
-import { secondsLeft, type Position, type RunAction } from '../domain/run';
-import { entryTitle, pourLines } from '../domain/timeline';
-import type { Session } from '../session';
-import { BigTime } from './BigTime';
-import { Icon } from './Icon';
-import { Liquid } from './Liquid';
-import { outPartOf, pourAt } from './pour';
-import { Sheet } from './Sheet';
+import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '@/domain/profile';
+import { secondsLeft, type Position, type RunAction } from '@/domain/run';
+import { entryTitle, pourLines } from '@/domain/timeline';
+import type { Session } from '@/session';
+import { BigTime } from '@/ui/atoms/big-time';
+import { Icon } from '@/ui/atoms/icon';
+import { Liquid } from '@/ui/organisms/liquid';
+import { outPartOf, pourAt } from '@/lib/pour';
+import { Sheet } from '@/ui/molecules/sheet';
 
 interface Props {
   session: Session;

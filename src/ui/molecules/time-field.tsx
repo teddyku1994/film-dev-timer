@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
-import { DurationInput } from './DurationInput';
-import { Icon } from './Icon';
+import { cn } from '@/lib/utils';
+import { Button } from '@/ui/atoms/button';
+import { DurationInput } from '@/ui/molecules/duration-input';
+import { Icon } from '@/ui/atoms/icon';
 
 interface Props extends ComponentProps<typeof DurationInput> {
   /** Seconds per tap. The buttons land on multiples of it. */
@@ -9,29 +11,39 @@ interface Props extends ComponentProps<typeof DurationInput> {
 
 /** A time to type, with buttons beside it for small changes. */
 export function TimeField({ by, ...field }: Props) {
-  const { label, seconds, range, onChange } = field;
+  const { label, seconds, range, size, onChange } = field;
+  const stepper = size === 'lg' ? 'size-13' : undefined;
   const less = Math.max(range.min, (Math.ceil(seconds / by) - 1) * by);
   const more = Math.min(range.max, (Math.floor(seconds / by) + 1) * by);
 
   return (
-    <div className="time-field">
-      <button
-        className="round-button"
+    <div
+      className={cn(
+        'grid items-center gap-x-0.5 gap-y-1',
+        size === 'lg' ? 'grid-cols-[52px_100px_52px]' : 'grid-cols-[48px_72px_48px]',
+      )}
+    >
+      <Button
+        variant="subtle"
+        size="icon"
+        className={stepper}
         aria-label={`Less, ${label}`}
         disabled={seconds <= range.min}
         onClick={() => onChange(less)}
       >
         <Icon name="minus" />
-      </button>
+      </Button>
       <DurationInput {...field} />
-      <button
-        className="round-button"
+      <Button
+        variant="subtle"
+        size="icon"
+        className={stepper}
         aria-label={`More, ${label}`}
         disabled={seconds >= range.max}
         onClick={() => onChange(more)}
       >
         <Icon name="plus" />
-      </button>
+      </Button>
     </div>
   );
 }

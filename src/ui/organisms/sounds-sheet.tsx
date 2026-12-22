@@ -1,6 +1,6 @@
-import type { CueKind } from '../audio/cues';
-import { Icon } from './Icon';
-import { Sheet } from './Sheet';
+import type { CueKind } from '@/audio/cues';
+import { Icon } from '@/ui/atoms/icon';
+import { Sheet } from '@/ui/molecules/sheet';
 
 const SOUNDS: [string, CueKind[]][] = [
   ['Next: pour or step starts', ['next']],

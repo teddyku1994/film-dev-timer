@@ -1,23 +1,31 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { cn } from '@/lib/utils';
 
-const css = readFileSync('src/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const components = readdirSync('src/ui')
-  .filter((file) => file.endsWith('.tsx'))
-  .map((file) => readFileSync(`src/ui/${file}`, 'utf8'))
-  .join('\n');
+const css = readFileSync('src/styles.css', 'utf8');
+const sizes = [...css.matchAll(/--text-([a-z-]+): \d/g)].map(([, name]) => `text-${name}`);
+const weights = [...css.matchAll(/--font-weight-([a-z-]+): \d/g)].map(([, name]) => `font-${name}`);
+const radii = [...css.matchAll(/--radius-([a-z-]+): \d/g)].map(([, name]) => `rounded-${name}`);
 
-it('has a rule for every class a component names', () => {
-  const classes = [...components.matchAll(/className="([^"]+)"/g)].flatMap(([, names]) => names.split(' '));
-  expect(classes.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css))).toEqual([]);
+it('finds the theme it checks', () => {
+  expect(sizes).toContain('text-note');
+  expect(weights).toContain('font-label');
+  expect(radii).toContain('rounded-sheet');
+});
+
+it.each(sizes)('cn keeps %s beside a text colour', (size) => {
+  expect(cn(size, 'text-muted-foreground')).toBe(`${size} text-muted-foreground`);
+});
+
+it.each([
+  ['size', sizes],
+  ['weight', weights],
+  ['radius', radii],
+])('cn lets the last %s win', (_, names) => {
+  expect(cn(names)).toBe(names.at(-1));
 });
 
 it('turns every transition off for people who prefer less motion', () => {
-  const [animated, still] = css.split('@media (prefers-reduced-motion: reduce)');
-  const moving = [...animated.matchAll(/([^{}]+)\{[^{}]*\btransition:(?! none)/g)]
-    .flatMap(([, selectors]) => selectors.split(','))
-    // Both sit on an element that also has .liquid.
-    .map((selector) => selector.trim().replace(/^\.liquid-(slide|fill)$/, '.liquid'));
-  const stopped = still.split('{')[1].split(',').map((selector) => selector.trim());
-  expect(moving.filter((selector) => !stopped.includes(selector))).toEqual([]);
+  const [, still] = css.split('@media (prefers-reduced-motion: reduce)');
+  expect(still).toMatch(/\*,\s*::before,\s*::after,\s*::backdrop\s*\{\s*transition: none !important;/);
 });

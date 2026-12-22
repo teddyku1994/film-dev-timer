@@ -1,5 +1,5 @@
 import { useLayoutEffect, useReducer } from 'react';
-import { positionAt, type Position, type Run } from '../domain/run';
+import { positionAt, type Position, type Run } from '@/domain/run';
 
 /** The run's current position, refreshed each time the displayed second changes. */
 export function usePosition(run: Run | null): Position | null {

@@ -1,5 +1,5 @@
-import { filmLabel, type Profile } from '../domain/profile';
-import type { Session } from '../session';
+import { filmLabel, type Profile } from '@/domain/profile';
+import type { Session } from '@/session';
 
 interface Props {
   session: Session;

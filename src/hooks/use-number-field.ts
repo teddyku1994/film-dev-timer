@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { numberFrom, type Range } from '../domain/profile';
+import { numberFrom, type Range } from '@/domain/profile';
 
 /** Keeps what is being typed, such as "37.", apart from the saved number. An invalid entry is put back on leaving. */
 export function useNumberField(value: number | null, range: Range, onChange: (value: number | null) => void) {

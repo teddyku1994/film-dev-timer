@@ -1,3 +1,9 @@
+@layer ui-sdk;
+@layer theme, base, legacy, components, utilities;
+
+@import 'tailwindcss' source('.');
+@import './legacy.css' layer(legacy);
+
 @font-face {
   font-family: 'Figtree';
   font-weight: 300 900;
@@ -16,1256 +22,163 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* A black and white dark room. The liquid is silver grey and the main action is white. The only hue is the red
-   behind a step that is swiped away. */
+/* Silver on black. The liquid is grey, the main action is white, and the only hue is the red of deleting. */
 :root {
-  --ground: #0b0b0b;
-  --raised: #161616;
-  --control: #282828;
-  --line: #2f2f2f;
-  --edge: #7e7e7e;
-  --text: #f4f4f4;
-  --text-soft: #adadad;
+  --background: #0b0b0b;
+  --foreground: #f4f4f4;
+  --card: #161616;
+  --card-foreground: #f4f4f4;
+  --popover: #282828;
+  --popover-foreground: #f4f4f4;
+  --primary: #ffffff;
+  --primary-foreground: #0b0b0b;
+  --secondary: #282828;
+  --secondary-foreground: #f4f4f4;
+  --muted-foreground: #adadad;
+  --placeholder: #8f8581;
+  --destructive: #b3202a;
+  --destructive-foreground: #f4f4f4;
+  --border: #2f2f2f;
+  --control-border: #7e7e7e;
+  --input: #282828;
+  --ring: #f4f4f4;
+  --overlay: rgb(0 0 0 / 0.72);
   --liquid: #5e5e5e;
-  --safelight: #ffffff;
-  --delete: #b3202a;
-  --on-safelight: #0b0b0b;
-  --gutter: 16px;
-  --page: 560px;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-control-border: var(--control-border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-liquid: var(--liquid);
+}
+
+/* Each size is named for its job. A new one also goes in src/lib/utils.ts, or cn() takes it for a colour. */
+@theme static {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-numerals: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  --text-*: initial;
+  --text-note: 15px;
+  --text-control: 16px;
+  --text-body: 17px;
+  --text-field: 18px;
+  --text-heading: 19px;
+  --text-status: 20px;
+  --text-action: 21px;
+  --text-item: 22px;
+  --text-sheet-title: 25px;
+  --text-step-time: 27px;
+  --text-title: 34px;
+  --text-display: 40px;
+
+  --font-weight-*: initial;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-label: 650;
+  --font-weight-bold: 700;
+  --font-weight-heading: 750;
+  --font-weight-title: 800;
+
+  --radius-*: initial;
+  --radius-field: 12px;
+  --radius-lifted: 16px;
+  --radius-panel: 20px;
+  --radius-sheet: 28px;
+  --radius-button: 32px;
+
+  --shadow-*: initial;
+  --shadow-lifted: 0 14px 30px rgb(0 0 0 / 0.55);
+
+  --spacing-gutter: 16px;
   /* Lists run to the screen edges, and this lines their text up with the rest. */
-  --row-inset: calc(var(--gutter) + 4px);
-  --slide: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --numerals: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
-  color: var(--text);
-  background: var(--ground);
-  color-scheme: dark;
-  accent-color: var(--safelight);
-  caret-color: var(--safelight);
-  font: 500 17px/1.35 'Figtree', system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  text-size-adjust: 100%;
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
-}
-
-::selection {
-  background: var(--safelight);
-  color: var(--on-safelight);
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body,
-h1,
-h2,
-h3,
-p,
-ul,
-ol,
-fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-ul,
-ol {
-  list-style: none;
-}
-
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
-  touch-action: manipulation;
-}
-
-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-:focus-visible {
-  outline: 3px solid var(--text);
-  outline-offset: 3px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.icon {
-  flex: none;
-  display: block;
-  width: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.icon-more {
-  stroke-width: 3.6;
-}
-
-.icon-play,
-.icon-skip,
-.icon-stop {
-  fill: currentColor;
-}
-
-/* Buttons. They give way under the finger, as there is no hover on a phone. */
-
-.button,
-.control,
-.round-button,
-.live {
-  transition: scale 0.18s var(--slide);
-}
-
-.button:active,
-.control:active,
-.round-button:active,
-.live:active {
-  scale: 0.97;
-}
-
-.button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 18px;
-  border-radius: 32px;
-  background: var(--control);
-  font-weight: 650;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.button-ink {
-  background: var(--text);
-  color: var(--ground);
-}
-
-.button-main {
-  min-height: 64px;
-  background: var(--safelight);
-  color: var(--on-safelight);
-  font-size: 21px;
-  font-weight: 750;
-}
-
-.button-delete {
-  background: none;
-  color: var(--safelight);
-}
-
-.text-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 48px;
-  min-height: 48px;
-  padding-inline: 12px;
-  border-radius: 24px;
-  font-weight: 650;
-}
-
-.icon-button,
-.round-button {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-}
-
-.round-button {
-  color: var(--text-soft);
-}
-
-.round-button:active {
-  background: var(--control);
-}
-
-.round-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.text-button:active,
-.icon-button:active {
-  background: rgb(244 244 244 / 0.12);
-}
-
-/* Screens */
-
-.screen {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  max-width: var(--page);
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) 0
-    calc(var(--gutter) + env(safe-area-inset-left));
-}
-
-.screen h1 {
-  padding-inline: 4px;
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.screen .list-title {
-  padding-block: 28px 20px;
-  font-size: 40px;
-}
-
-.top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 56px;
-  margin-inline: -12px;
-}
-
-.top-bar-actions {
-  display: flex;
-}
-
-.note {
-  padding-inline: 4px;
-  font-size: 15px;
-  color: var(--text-soft);
-  text-wrap: pretty;
-}
-
-.empty {
-  max-width: 32ch;
-  padding: 16px 4px 24px;
-  font-size: 19px;
-  color: var(--text-soft);
-}
-
-/* The main action stays under the thumb while the screen scrolls behind it. */
-.dock {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: auto calc(-1 * var(--gutter)) 0;
-  padding: 36px var(--gutter) calc(16px + env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--ground) 30px);
-  pointer-events: none;
-}
-
-.dock > * {
-  pointer-events: auto;
-}
-
-.dock .new-film {
-  align-self: center;
-  width: auto;
-  padding-inline: 24px;
-}
-
-.dock-start {
-  flex-direction: row;
-}
-
-.dock-start .button-main {
-  flex: 1;
-}
-
-.sounds-button {
-  flex: 0 1 132px;
-  min-height: 64px;
-  padding-inline: 8px;
-  background: none;
-  text-align: start;
-}
-
-/* Film list */
-
-.films {
-  border-top: 1px solid var(--line);
-  margin: 0 calc(-1 * var(--gutter)) 16px;
-}
-
-.film {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 3px 16px;
-  width: 100%;
-  padding: 18px var(--row-inset);
-  border-bottom: 1px solid var(--line);
-  text-align: start;
-}
-
-.film:active,
-button.step:active {
-  background: var(--raised);
-}
-
-.film-name {
-  font-size: 22px;
-  font-weight: 750;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.film-chemistry {
-  color: var(--text-soft);
-  overflow-wrap: anywhere;
-}
-
-.film-time {
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
-
-.film-facts {
-  grid-column: 2;
-  color: var(--text-soft);
-  text-align: end;
-}
-
-.live-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-.live-stop {
-  width: 68px;
-  height: 68px;
-  background: var(--control);
-  color: var(--text);
-}
-
-.live {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 68px;
-  padding: 10px 22px;
-  border-radius: 34px;
-  background: var(--liquid);
-  text-align: start;
-}
-
-.live-text {
-  flex: 1;
-  display: grid;
-  min-width: 0;
-}
-
-.live-film {
-  overflow: hidden;
-  font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.live-step {
-  font-size: 18px;
-  font-weight: 750;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.live-action {
-  font-weight: 650;
-}
-
-.notice {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 12px;
-  background: var(--control);
-}
-
-.notice p {
-  flex: 1;
-  font-size: 15px;
-}
-
-.notice .button {
-  width: auto;
-}
-
-/* Film profile */
-
-.film-total {
-  padding: 6px 4px 0;
-}
-
-.film-notes {
-  padding: 10px 4px 0;
-  max-width: 60ch;
-  color: var(--text-soft);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.steps {
-  margin: 22px calc(-1 * var(--gutter)) 6px;
-  border-top: 1px solid var(--line);
-}
-
-.reorder-note {
-  margin-top: 8px;
-}
-
-.step {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 68px;
-  padding: 14px var(--row-inset);
-  border-bottom: 1px solid var(--line);
-  text-align: start;
-}
-
-button.step:focus-visible {
-  outline-offset: -3px;
-}
-
-/* A step slides left off its Delete button. Up and down still scrolls the page. */
-.swipe {
-  position: relative;
-  overflow: hidden;
-}
-
-.swipe-cover {
-  position: relative;
-  background: var(--ground);
-  touch-action: pan-y;
-  transition: translate 0.25s var(--slide);
-}
-
-.swipe-cover .step {
-  touch-action: pan-y;
-}
-
-.swipe-dragging .swipe-cover {
-  transition: none;
-}
-
-/* Stays visible until the step has slid back over it. */
-.step-delete {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  background: var(--delete);
-  font-weight: 700;
-  visibility: hidden;
-  transition: visibility 0s 0.25s;
-}
-
-.swipe-uncovered .step-delete {
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.step-delete:focus-visible {
-  outline-offset: -3px;
-}
-
-.step-delete span {
-  text-align: center;
-  transition: translate 0.18s var(--slide);
-}
-
-.step-text {
-  flex: 1;
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.step-name {
-  font-size: 21px;
-  font-weight: 750;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.step-chemistry {
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.step-agitation {
-  font-size: 15px;
-  line-height: 1.3;
-  color: var(--text-soft);
-}
-
-.step-time {
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.step-handle {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-right: -10px;
-  color: var(--text-soft);
-  cursor: grab;
-  /* A drag that starts here moves the step. Anywhere else on the row it scrolls the page. */
-  touch-action: none;
-}
-
-/* Where a dragged step will land. */
-.step-landing > * {
-  opacity: 0;
-}
-
-.step-lifted {
-  border-color: transparent;
-  border-radius: 16px;
-  background: var(--control);
-  box-shadow: 0 14px 30px rgb(0 0 0 / 0.55);
-}
-
-.step-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-inline: -8px;
-}
-
-.time-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 12px;
-  min-height: 60px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.pour-settings {
-  margin: 6px calc(-1 * var(--gutter)) 16px;
-  padding: 6px var(--row-inset) 14px;
-  border-block: 1px solid var(--line);
-}
-
-.pour-settings .note {
-  padding: 6px 0 0;
-}
-
-.stops {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 4px 16px;
-}
-
-.stops label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 48px;
-  padding-inline: 18px;
-  border-radius: 24px;
-  background: var(--control);
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.stops input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.stops label:has(:checked) {
-  background: var(--text);
-  color: var(--ground);
-}
-
-.stops label:has(:focus-visible) {
-  outline: 3px solid var(--text);
-  outline-offset: 3px;
-}
-
-/* The label stays beside the first line when more stops are shown. */
-.add-row {
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: start;
-  padding-block: 8px;
-}
-
-.add-row > span {
-  line-height: 48px;
-}
-
-.add-stops {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(48px, 64px));
-  justify-content: end;
-  gap: 8px;
-}
-
-.add-stops .button {
-  min-height: 48px;
-  padding: 0;
-}
-
-.add-stops [aria-disabled='true'] {
-  opacity: 0.4;
-  scale: none;
-  cursor: default;
-}
-
-.push-pull-note {
-  padding: 6px 0 0;
-}
-
-.stops-times {
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  scroll-margin-bottom: calc(20px + env(safe-area-inset-bottom));
-}
-
-.time-field {
-  display: grid;
-  grid-template-columns: 48px 72px 48px;
-  align-items: center;
-  gap: 4px 2px;
-}
-
-/* The hint of an invalid time gets the full width under the field and its buttons. */
-.duration {
-  display: contents;
-}
-
-.duration .field {
-  background: var(--control);
-  text-align: center;
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.field-hint {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  font-size: 15px;
-  line-height: 1.2;
-  text-align: center;
-}
-
-/* Sheets */
-
-.sheet {
-  width: 100%;
-  max-width: var(--page);
-  max-height: calc(100dvh - 28px - env(safe-area-inset-top));
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 28px 28px 0 0;
-  overflow: hidden;
-  color: inherit;
-  background: var(--raised);
-  transform: translateY(100%);
-  transition:
-    transform 0.2s ease-in,
-    overlay 0.2s allow-discrete,
-    display 0.2s allow-discrete;
-}
-
-.sheet[open] {
-  display: flex;
-  transform: none;
-  transition-duration: 0.32s;
-  transition-timing-function: var(--slide);
-}
-
-.sheet::backdrop {
-  background: rgb(0 0 0 / 0);
-  transition:
-    background 0.2s,
-    overlay 0.2s allow-discrete,
-    display 0.2s allow-discrete;
-}
-
-.sheet[open]::backdrop {
-  background: rgb(0 0 0 / 0.72);
-}
-
-@starting-style {
-  .sheet[open] {
-    transform: translateY(100%);
+  --spacing-row-inset: 20px;
+  --container-page: 560px;
+
+  --ease-slide: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  /* The size is on body, not html, so 1rem stays 16px and Tailwind's spacing keeps its usual steps. */
+  html {
+    background: var(--background);
+    color-scheme: dark;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
   }
 
-  .sheet[open]::backdrop {
-    background: rgb(0 0 0 / 0);
+  body {
+    color: var(--foreground);
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    font: 500 17px/1.35 var(--font-sans);
+    font-variant-numeric: tabular-nums;
   }
-}
 
-.sheet-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.sheet-head {
-  position: relative;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 76px;
-  padding: 20px 8px 8px 20px;
-  touch-action: none;
-  cursor: grab;
-}
-
-.sheet-head::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  left: calc(50% - 20px);
-  width: 40px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--edge);
-}
-
-.sheet h2 {
-  font-size: 25px;
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
-}
-
-.sheet-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* Without this, rows shrink to their min-height and overlap when the sheet is taller than the screen. */
-  grid-auto-rows: max-content;
-  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
-  overflow-y: auto;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-}
-
-.choices {
-  margin-top: 24px;
-  display: grid;
-  gap: 10px;
-}
-
-.choices .button {
-  min-height: 60px;
-}
-
-.line-field {
-  position: relative;
-  display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
-  align-items: center;
-  min-height: 60px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-soft);
-}
-
-.line-field:focus-within {
-  border-color: var(--safelight);
-}
-
-.line-notes {
-  grid-template-columns: minmax(0, 1fr);
-  padding-top: 16px;
-}
-
-.field {
-  width: 100%;
-  min-width: 0;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-textarea.field {
-  height: auto;
-  padding-block: 8px 14px;
-  line-height: 1.4;
-  resize: none;
-}
-
-.field:focus {
-  outline: none;
-}
-
-.duration .field:focus {
-  outline: 2px solid var(--safelight);
-}
-
-.with-unit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.with-unit .field {
-  width: 72px;
-  background: var(--control);
-  text-align: center;
-}
-
-.with-unit .field:focus {
-  outline: 2px solid var(--safelight);
-}
-
-.with-unit .field[aria-invalid='true'] {
-  outline-style: dashed;
-}
-
-.line-field .field-hint {
-  padding-block: 6px 10px;
-}
-
-.with-tip {
-  display: flex;
-  align-items: center;
-}
-
-.with-tip .icon {
-  width: 20px;
-}
-
-.with-tip .round-button {
-  margin-left: -8px;
-}
-
-.tip {
-  position: absolute;
-  z-index: 1;
-  top: calc(100% - 4px);
-  left: 0;
-  right: 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--control);
-  color: var(--text);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.unit {
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.field::placeholder {
-  color: #8f8581;
-  font-weight: 500;
-  opacity: 1;
-}
-
-.field[aria-invalid='true'] {
-  outline-style: dashed;
-}
-
-.time-row-main .duration .field {
-  height: 56px;
-  font-size: 25px;
-  font-weight: 800;
-}
-
-.time-row-main {
-  min-height: 76px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-soft);
-}
-
-.time-row-main .time-field {
-  grid-template-columns: 52px 100px 52px;
-}
-
-.time-row-main .round-button {
-  width: 52px;
-  height: 52px;
-}
-
-.chemistry legend {
-  padding: 26px 0 2px;
-  font-size: 19px;
-  font-weight: 750;
-}
-
-.sheet h3 {
-  font-size: 19px;
-  font-weight: 750;
-}
-
-fieldset {
-  min-width: 0;
-}
-
-.agitation {
-  margin-top: 16px;
-}
-
-.agitation .note {
-  padding: 6px 0 0;
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  font-size: 19px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.switch input {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 56px;
-  height: 34px;
-  margin: 0;
-  border: 2px solid var(--edge);
-  border-radius: 17px;
-  background: var(--ground);
-  cursor: pointer;
-  transition: background 0.18s;
-}
-
-.switch input::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--text);
-  transition: transform 0.18s var(--slide);
-}
-
-.switch input:checked {
-  border-color: var(--safelight);
-  background: var(--safelight);
-}
-
-.switch input:checked::before {
-  background: var(--on-safelight);
-  transform: translateX(22px);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 56px;
-  font-size: 18px;
-  font-weight: 600;
-  text-align: start;
-}
-
-.row > span:first-child {
-  flex: 1;
-}
-
-.row:active {
-  opacity: 0.7;
-}
-
-.rows li + li {
-  border-top: 1px solid var(--line);
-}
-
-.row-value {
-  color: var(--text-soft);
-}
-
-.badge {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-}
-
-.badge .icon {
-  width: 20px;
-}
-
-.badge-added {
-  background: var(--text);
-  color: var(--ground);
-  font-weight: 750;
-}
-
-/* Run screen: the whole screen is the tank. It drains during a step and refills while pouring. */
-
-.tank {
-  --width: min(100vw, var(--page));
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  min-height: 100dvh;
-  padding: calc(4px + env(safe-area-inset-top))
-    max(calc(var(--gutter) + env(safe-area-inset-right)), calc((100vw - var(--page)) / 2))
-    calc(20px + env(safe-area-inset-bottom))
-    max(calc(var(--gutter) + env(safe-area-inset-left)), calc((100vw - var(--page)) / 2));
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Drawn by a shader. */
-.liquid-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-}
-
-/* A flat level for reduced motion and for browsers that cannot run the shader. */
-.liquid {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--liquid);
-}
-
-.liquid-slide {
-  transition: transform 1s linear;
-}
-
-.liquid-fill {
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.tank .icon-button {
-  width: 56px;
-  height: 56px;
-}
-
-.tank-film {
-  flex: 1;
-  overflow: hidden;
-  font-weight: 600;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tank-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.tank-state {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.tank h1 {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  font-size: clamp(34px, calc(var(--width) * 0.115), 54px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.tank .pour {
-  display: grid;
-  font-size: clamp(25px, calc(var(--width) * 0.084), 42px);
-}
-
-.pour span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tank-chemistry {
-  margin-top: 4px;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.tank-line {
-  text-wrap: pretty;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.tank h1 + .tank-line {
-  margin-top: 12px;
-}
-
-/* The box is as tall as four figures, the largest size, so losing a digit moves nothing else. */
-.time {
-  --fit: calc(var(--width) - 2 * var(--gutter));
-  display: flex;
-  align-items: center;
-  height: min(calc(var(--fit) / 1.525 * 0.7), 32dvh);
-  margin-block: clamp(14px, 3dvh, 28px);
-}
-
-.time span {
-  margin-left: -0.035em;
-  font-family: var(--numerals);
-  font-size: min(calc(var(--fit) / var(--time-em)), 46dvh);
-  font-weight: 800;
-  line-height: 0.7;
-  white-space: nowrap;
-}
-
-/* What to do now, readable from two metres. A filled block means move. Plain text means leave it. */
-.instruction {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding-block: 12px;
-  border-radius: 20px;
-  transition: padding 0.25s var(--slide);
-  font-size: clamp(34px, calc(var(--width) * 0.115), 56px);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.instruction-agitate {
-  padding-inline: 20px;
-  background: var(--text);
-  color: var(--ground);
-}
-
-.instruction-time {
-  font-family: var(--numerals);
-  font-size: 1.3em;
-  letter-spacing: 0;
-  line-height: 0.8;
-}
-
-.tank-next {
-  display: grid;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-/* No panel behind the buttons, so the liquid can be seen draining to the end. */
-.tank-controls {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px;
-}
-
-.control {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 4px;
-  min-height: 92px;
-  padding-inline: 6px;
-  font-size: 16px;
-  font-weight: 650;
-  line-height: 1.1;
-}
-
-.control .icon {
-  width: 28px;
-}
-
-.control-main {
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--ground);
-}
-
-.control-main .icon {
-  width: 44px;
-  stroke-width: 3.2;
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  fieldset {
+    min-width: 0;
+  }
+
+  button,
+  input,
+  textarea {
+    letter-spacing: inherit;
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Important in a lower layer beats every utility, so no component has to turn its own motion off. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      transition: none !important;
+    }
+  }
 }
 
 /* Going from screen to screen */
@@ -1277,7 +190,7 @@ fieldset {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.26s;
-  animation-timing-function: var(--slide);
+  animation-timing-function: var(--ease-slide);
   mix-blend-mode: normal;
 }
 
@@ -1319,68 +232,5 @@ fieldset {
 @keyframes leave-right {
   to {
     transform: translateX(100%);
-  }
-}
-
-@media (max-height: 640px) {
-  .tank {
-    gap: 6px;
-  }
-
-  .control {
-    min-height: 72px;
-  }
-
-  .control-main {
-    width: 80px;
-    height: 80px;
-  }
-
-  .tank .agitated {
-    -webkit-line-clamp: 1;
-  }
-
-  /* Turning the sound back on matters more than what comes next. */
-  .button + .tank-body .tank-next {
-    display: none;
-  }
-
-  .tank-chemistry,
-  .tank-next {
-    font-size: 17px;
-  }
-
-  .tank-chemistry,
-  .tank-next span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .time {
-    height: min(calc(var(--fit) / 1.525 * 0.7), 26dvh);
-    margin-block: 12px;
-  }
-
-  .time span {
-    font-size: min(calc(var(--fit) / var(--time-em)), 37dvh);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .liquid,
-  .sheet,
-  .sheet::backdrop,
-  .button,
-  .control,
-  .round-button,
-  .live,
-  .instruction,
-  .swipe-cover,
-  .step-delete,
-  .step-delete span,
-  .switch input,
-  .switch input::before {
-    transition: none;
   }
 }

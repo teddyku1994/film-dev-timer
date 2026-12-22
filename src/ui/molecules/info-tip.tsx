@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Icon } from './Icon';
+import { Icon } from '@/ui/atoms/icon';
 
 interface Props {
   label: string;

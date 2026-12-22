@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
-import type { Step } from '../domain/profile';
-import { prefersLessMotion } from './motion';
-import { StepBand } from './StepRow';
+import type { Step } from '@/domain/profile';
+import { prefersLessMotion } from '@/lib/motion';
+import { StepBand } from '@/ui/molecules/step-row';
 
 interface Props {
   step: Step;

@@ -1,6 +1,6 @@
-import { CHEMICAL_RANGE, WATER_RANGE, type Dilution } from '../domain/profile';
-import { InfoTip } from './InfoTip';
-import { useNumberField } from './useNumberField';
+import { CHEMICAL_RANGE, WATER_RANGE, type Dilution } from '@/domain/profile';
+import { InfoTip } from '@/ui/molecules/info-tip';
+import { useNumberField } from '@/hooks/use-number-field';
 
 interface Props {
   value: Dilution;

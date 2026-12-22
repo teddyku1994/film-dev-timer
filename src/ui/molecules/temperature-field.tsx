@@ -1,5 +1,5 @@
-import { TEMPERATURE_RANGE } from '../domain/profile';
-import { useNumberField } from './useNumberField';
+import { TEMPERATURE_RANGE } from '@/domain/profile';
+import { useNumberField } from '@/hooks/use-number-field';
 
 interface Props {
   value: number | null;

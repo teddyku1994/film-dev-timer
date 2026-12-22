@@ -1,4 +1,4 @@
-import { Sheet } from './Sheet';
+import { Sheet } from '@/ui/molecules/sheet';
 
 interface Props {
   title: string;

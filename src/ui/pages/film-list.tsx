@@ -1,8 +1,8 @@
-import { EXAMPLE_ID } from '../domain/presets';
-import { chemistryLine, filmLabel, formatTime, stepCount, type Profile } from '../domain/profile';
-import { secondsLeft, type Position, type Run } from '../domain/run';
-import { entryTitle, totalSeconds } from '../domain/timeline';
-import { Icon } from './Icon';
+import { EXAMPLE_ID } from '@/domain/presets';
+import { chemistryLine, filmLabel, formatTime, stepCount, type Profile } from '@/domain/profile';
+import { secondsLeft, type Position, type Run } from '@/domain/run';
+import { entryTitle, totalSeconds } from '@/domain/timeline';
+import { Icon } from '@/ui/atoms/icon';
 
 interface Props {
   profiles: Profile[];

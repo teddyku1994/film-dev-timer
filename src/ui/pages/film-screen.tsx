@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
-import { EXAMPLE_ID } from '../domain/presets';
-import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step } from '../domain/profile';
-import { developedAt, stopsLabel, stopsOf } from '../domain/pushPull';
-import { pourOutOf, totalSeconds } from '../domain/timeline';
-import type { Session } from '../session';
-import { AddStepsSheet } from './AddStepsSheet';
-import { ConfirmSheet } from './ConfirmSheet';
-import { DetailsSheet } from './DetailsSheet';
-import { timesNote } from './FilmList';
-import { Icon } from './Icon';
-import { prefersLessMotion } from './motion';
-import { PourSettings } from './PourSettings';
-import { PushPullSheet } from './PushPullSheet';
-import { SoundsSheet } from './SoundsSheet';
-import { StepList } from './StepList';
-import { StepSheet } from './StepSheet';
+import { EXAMPLE_ID } from '@/domain/presets';
+import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step } from '@/domain/profile';
+import { developedAt, stopsLabel, stopsOf } from '@/domain/pushPull';
+import { pourOutOf, totalSeconds } from '@/domain/timeline';
+import type { Session } from '@/session';
+import { AddStepsSheet } from '@/ui/organisms/add-steps-sheet';
+import { ConfirmSheet } from '@/ui/organisms/confirm-sheet';
+import { DetailsSheet } from '@/ui/organisms/details-sheet';
+import { timesNote } from '@/ui/pages/film-list';
+import { Icon } from '@/ui/atoms/icon';
+import { prefersLessMotion } from '@/lib/motion';
+import { PourSettings } from '@/ui/organisms/pour-settings';
+import { PushPullSheet } from '@/ui/organisms/push-pull-sheet';
+import { SoundsSheet } from '@/ui/organisms/sounds-sheet';
+import { StepList } from '@/ui/organisms/step-list';
+import { StepSheet } from '@/ui/organisms/step-sheet';
 
 type OpenSheet =
   | { kind: 'details'; isNew: boolean }

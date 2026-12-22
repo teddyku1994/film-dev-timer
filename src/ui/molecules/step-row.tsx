@@ -1,8 +1,8 @@
 import { useSortable } from '@dnd-kit/sortable';
-import { agitationBrief } from '../domain/agitation';
-import { chemistryLine, formatTime, type Step } from '../domain/profile';
-import { Icon } from './Icon';
-import { prefersLessMotion } from './motion';
+import { agitationBrief } from '@/domain/agitation';
+import { chemistryLine, formatTime, type Step } from '@/domain/profile';
+import { Icon } from '@/ui/atoms/icon';
+import { prefersLessMotion } from '@/lib/motion';
 
 interface Props {
   step: Step;

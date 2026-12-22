@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { nextStrength, POUR_OUT_PART, pourAt } from './pour';
+import { nextStrength, POUR_OUT_PART, pourAt } from '@/lib/pour';
 
 it('empties the tank first and has it full when the time to pour is over', () => {
   expect(pourAt(0, 'both')).toEqual({ pour: 'out', level: 0 });

@@ -1,6 +1,6 @@
-import type { Profile } from '../domain/profile';
-import { Sheet } from './Sheet';
-import { TextField } from './TextField';
+import type { Profile } from '@/domain/profile';
+import { Sheet } from '@/ui/molecules/sheet';
+import { TextField } from '@/ui/molecules/text-field';
 
 interface Props {
   profile: Profile;

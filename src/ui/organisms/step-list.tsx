@@ -11,10 +11,10 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useEffect, useRef, useState } from 'react';
-import { stepLabel, type Profile, type Step } from '../domain/profile';
-import { prefersLessMotion } from './motion';
-import { LiftedStep, MovableStep } from './StepRow';
-import { SwipeStep } from './SwipeStep';
+import { stepLabel, type Profile, type Step } from '@/domain/profile';
+import { prefersLessMotion } from '@/lib/motion';
+import { LiftedStep, MovableStep } from '@/ui/molecules/step-row';
+import { SwipeStep } from '@/ui/organisms/swipe-step';
 
 const upAndDownOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
