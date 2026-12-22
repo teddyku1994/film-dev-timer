@@ -30,6 +30,7 @@ The whole process runs by itself and can be followed by ear, including when to a
 
 - Film profiles with a name, a free note, and ordered steps. Two optional pour settings: pouring out before a step ends, and extra time between steps.
 - Each step has a name, a time, an optional agitation pattern, and optional chemistry: product, dilution, temperature. The dilution is two numbers, parts of chemical and parts of water, and written like 1+50, and 1+0 is stock. The temperature is a number in °C, and the unit is fixed.
+- A film can have other developing times for push and pull, up to 9 stops each way. The Push / pull button on the film opens the one place to add, set and remove them. The times belong to the developer step, or to whichever steps already have such times. The choice is made on the film before Start and applies to that run only.
 - Preset steps and custom steps, reordering, deleting.
 - Run controls: start, pause, resume, skip step, restart step, start over, stop. Sound test. Sound recovery.
 - Runs survive reloads and calls, because the place is worked out from the clock.

@@ -29,7 +29,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Everything about one step. Changes are saved as they are made. */
+/** Everything about one step but its times for push and pull. Changes are saved as they are made. */
 export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDelete, onClose }: Props) {
   const { agitation, chemistry = NO_CHEMISTRY } = step;
 
@@ -44,7 +44,7 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
       />
 
       <div className="time-row time-row-main">
-        <span aria-hidden="true">Time</span>
+        <span aria-hidden="true">{step.pushPull ? 'Normal time' : 'Time'}</span>
         <TimeField
           label={`Time for ${label}`}
           seconds={step.seconds}

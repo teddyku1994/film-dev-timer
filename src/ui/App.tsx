@@ -87,7 +87,7 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
             update(profiles.filter((profile) => profile.id !== chosen.id));
             back();
           }}
-          onStart={() => (live && live.position.phase !== 'done' ? setReplacing(chosen) : start(chosen))}
+          onStart={(film) => (live && live.position.phase !== 'done' ? setReplacing(film) : start(film))}
           onBack={back}
         />
         {replacing && live && (

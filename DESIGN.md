@@ -300,12 +300,12 @@ Large, round and calm. They give way under the finger instead of reacting to hov
 - **Main** (`.button-main`): Safelight fill, On Safelight text, 64px high, 21px at 750. At most one on a screen. Never on the run screen, where pausing matters most.
 - **Secondary** (`.button`): Control fill, Text, 56px high, 17px at 650.
 - **Ink** (`.button-ink`): Text fill with Ground text. It is the first answer in a question sheet and the button that turns the sound back on.
-- **Text** (`.text-button`): No fill, 48px high. Edit details, Add steps, Reorder, Done.
+- **Text** (`.text-button`): No fill, 48px high. Push / pull, Edit details, Add steps, Reorder, Done, Remove.
 - **Icon** (`.icon-button`, `.round-button`): 48px circles, 56px on the run screen. Every one has a spoken label.
 - **Delete** (`.button-delete`): Text only, at the end of a sheet, in Safelight today. That colour choice is unsettled, so do not copy it to new places.
 - **Pressed:** Filled buttons, the run controls and the live bar shrink to 97% in 0.18s. Text and icon buttons get a 12% off-white fill, and minus and plus turn Control.
 - **Focus:** A 3px Text outline, 3px outside the shape. On rows it sits 3px inside.
-- **Disabled:** 40% opacity, used by minus and plus at the end of their range.
+- **Disabled:** 40% opacity, used by minus and plus at the end of their range, and by a push or pull that is already added.
 
 ### Film and step rows
 
@@ -330,6 +330,8 @@ A label and a value on one line, like a form filled in by hand.
 - **Fixed unit** (`.with-unit`): The number is typed in a 72px Control box, like a time. The unit sits right after it, as text that cannot be edited, such as °C.
 - **Ratio:** Two such boxes with a fixed plus sign between them, for the dilution.
 - **Tip** (`.tip`): An info icon beside a label opens a short explanation in Control below the row, on hover or a tap. It covers what is under it and moves nothing.
+- **Choice** (`.stops`): Pills in Control, 48px high, that wrap. The chosen one is Text with Ground text. Only for push and pull on a film.
+- **Stops to add** (`.add-stops`): Pills in Control in the Push and pull sheet, 48px high and four to a line. A row shows 1 to 3 and More, which shows the rest up to 9. The times for each one added are below, under a 1px line and a heading with Remove beside it. Each time has the name of its step.
 - **Error:** The outline turns dashed and a centred line below gives the allowed range, such as "Use 0:00 to 10:00". No colour changes.
 - **Switch** (`.switch`): 56px by 34px. Off is Ground with an Edge outline, on is Safelight with a dark knob.
 

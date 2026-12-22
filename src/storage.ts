@@ -16,6 +16,7 @@ import {
   type Range,
   type Step,
 } from './domain/profile';
+import { MAX_STOPS, type PushPullTime } from './domain/pushPull';
 import type { Run } from './domain/run';
 
 const PROFILES_KEY = 'film-timer.profiles';
@@ -45,13 +46,20 @@ const isChemistry = (value: unknown): value is Chemistry =>
   isNumberOrNull(WATER_RANGE, value.dilution.water) &&
   isNumberOrNull(TEMPERATURE_RANGE, value.temperature);
 
+const isPushPullTime = (value: unknown): value is PushPullTime =>
+  isRecord(value) &&
+  value.stops !== 0 &&
+  isWithin({ min: -MAX_STOPS, max: MAX_STOPS }, value.stops) &&
+  isWithin(STEP_RANGE, value.seconds);
+
 const isStep = (value: unknown): value is Step =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
   isWithin(STEP_RANGE, value.seconds) &&
   (value.agitation === null || isAgitation(value.agitation)) &&
-  (value.chemistry === undefined || isChemistry(value.chemistry));
+  (value.chemistry === undefined || isChemistry(value.chemistry)) &&
+  (value.pushPull === undefined || (Array.isArray(value.pushPull) && value.pushPull.every(isPushPullTime)));
 
 const isProfile = (value: unknown): value is Profile =>
   isRecord(value) &&

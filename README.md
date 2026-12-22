@@ -7,7 +7,11 @@ A phone timer for developing film. Each film has its own steps, and each step ha
 - one beep a second when time is almost over: the last 10 seconds of a step and the last 3 of a pour
 - three short notes and a long chord when the film is finished
 
-Tap a film to see it in full: what to mix, every step and the total time. "Start" and "Test sounds" are at the bottom. Tap a step to change its time, agitation or chemistry (product, dilution and temperature). Swipe it left to delete it, or use "Delete step" after tapping it. The chemistry then shows on the film, while you pour that step in, and while it runs. "Edit details" holds the film's name and a free note.
+Tap a film to see it in full: what to mix, every step and the total time. "Start" and "Test sounds" are at the bottom. Tap a step to change its time, agitation or chemistry (product, dilution and temperature). Swipe it left to delete it, or use "Delete step" after tapping it. The chemistry then shows on the film, while you pour that step in, and while it runs.
+
+For film you push or pull, tap "Push / pull" at the top of the film and pick the number of stops, up to 9 each way. Set how long the developer takes. The film then shows a choice, such as Normal or Push 1, above its steps. It applies to the next run and does not change the normal time. To delete a push or pull, tap "Remove" beside it in the same sheet.
+
+"Edit details" holds the film's name and a free note.
 
 It installs to the home screen and works offline. Films and the current run are saved on the phone only.
 

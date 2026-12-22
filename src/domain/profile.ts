@@ -1,4 +1,5 @@
 import type { Agitation } from './agitation';
+import type { PushPullTime } from './pushPull';
 
 /** Parts of each, so 1 and 50 for 1+50. Stock is 1 and 0. Null means not noted. */
 export interface Dilution {
@@ -22,6 +23,8 @@ export interface Step {
   agitation: Agitation | null;
   /** Missing in films saved before chemistry could be noted. */
   chemistry?: Chemistry;
+  /** Missing when the step takes the same time however the film was exposed. */
+  pushPull?: PushPullTime[];
 }
 
 export interface Profile {

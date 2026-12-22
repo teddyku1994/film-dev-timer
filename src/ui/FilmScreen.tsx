@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EXAMPLE_ID } from '../domain/presets';
 import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step } from '../domain/profile';
+import { developedAt, stopsLabel, stopsOf } from '../domain/pushPull';
 import { pourOutOf, totalSeconds } from '../domain/timeline';
 import type { Session } from '../session';
 import { AddStepsSheet } from './AddStepsSheet';
@@ -10,13 +11,14 @@ import { timesNote } from './FilmList';
 import { Icon } from './Icon';
 import { prefersLessMotion } from './motion';
 import { PourSettings } from './PourSettings';
+import { PushPullSheet } from './PushPullSheet';
 import { SoundsSheet } from './SoundsSheet';
 import { StepList } from './StepList';
 import { StepSheet } from './StepSheet';
 
 type OpenSheet =
   | { kind: 'details'; isNew: boolean }
-  | { kind: 'add' | 'sounds' | 'delete' }
+  | { kind: 'pushPull' | 'add' | 'sounds' | 'delete' }
   | { kind: 'step'; id: string; isNew: boolean };
 
 interface Props {
@@ -26,7 +28,8 @@ interface Props {
   isRunning: boolean;
   onChange: (profile: Profile) => void;
   onDelete: () => void;
-  onStart: () => void;
+  /** Gets the film with the chosen push or pull in place. */
+  onStart: (film: Profile) => void;
   onBack: () => void;
 }
 
@@ -39,6 +42,11 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
   );
   const [isReordering, setIsReordering] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [chosenStops, setChosenStops] = useState(0);
+  const choices = stopsOf(profile);
+  // The time for a choice can be removed while it is chosen.
+  const stops = choices.includes(chosenStops) ? chosenStops : 0;
+  const film = developedAt(profile, stops);
   const close = () => setSheet(null);
 
   useEffect(() => session.endSoundTest, [session]);
@@ -65,23 +73,42 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
         <button className="icon-button" aria-label="Back to films" onClick={onBack}>
           <Icon name="back" />
         </button>
-        <button className="text-button" onClick={() => setSheet({ kind: 'details', isNew: false })}>
-          Edit details
-        </button>
+        <div className="top-bar-actions">
+          {!isEmpty && (
+            <button className="text-button" onClick={() => setSheet({ kind: 'pushPull' })}>
+              Push / pull
+            </button>
+          )}
+          <button className="text-button" onClick={() => setSheet({ kind: 'details', isNew: false })}>
+            Edit details
+          </button>
+        </div>
       </header>
       <h1>{filmLabel(profile)}</h1>
-      {!isEmpty && <p className="film-total">{formatTime(totalSeconds(profile))} in total{profile.gapSeconds > 0 && ' with pouring'}</p>}
+      {!isEmpty && <p className="film-total">{formatTime(totalSeconds(film))} in total{profile.gapSeconds > 0 && ' with pouring'}</p>}
       {profile.notes?.trim() && <p className="film-notes">{profile.notes.trim()}</p>}
+
+      {choices.length > 1 && (
+        <fieldset className="stops">
+          <legend className="visually-hidden">Push or pull</legend>
+          {choices.map((choice) => (
+            <label key={choice}>
+              <input type="radio" name="stops" checked={choice === stops} onChange={() => setChosenStops(choice)} />
+              {stopsLabel(choice)}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       {isEmpty ? (
         <p className="empty">Add the steps this film goes through, starting with the first one you time.</p>
       ) : (
         <>
           <StepList
-            profile={profile}
+            profile={film}
             isReordering={isReordering}
             onOpen={(id) => setSheet({ kind: 'step', id, isNew: false })}
-            onChange={setSteps}
+            onChange={(next) => setSteps(next.map(({ id }) => steps.find((step) => step.id === id)!))}
           />
           {isReordering && <p className="note reorder-note">Drag the handles to move steps.</p>}
         </>
@@ -115,8 +142,8 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
               Test sounds
             </button>
           )}
-          <button className="button button-main" onClick={onStart}>
-            Start
+          <button className="button button-main" onClick={() => onStart(film)}>
+            {stops === 0 ? 'Start' : `Start ${stopsLabel(stops).toLowerCase()}`}
           </button>
         </div>
       )}
@@ -130,6 +157,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
           onClose={close}
         />
       )}
+      {sheet?.kind === 'pushPull' && <PushPullSheet profile={profile} onChange={setSteps} onClose={close} />}
       {sheet?.kind === 'delete' && (
         <ConfirmSheet
           title="Delete this film?"
