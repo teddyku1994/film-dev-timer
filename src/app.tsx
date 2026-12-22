@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 
 import { DEFAULT_GAP_SECONDS, filmLabel, newId, type Profile } from '@/domain/profile';
 import { usePosition } from '@/hooks/use-position';
@@ -6,6 +6,7 @@ import { useRoute } from '@/hooks/use-route';
 import { useWakeLock } from '@/hooks/use-wake-lock';
 import type { Session } from '@/session';
 import type { Notice } from '@/storage';
+import { NoticeBanner } from '@/ui/molecules/notice-banner';
 import { ConfirmSheet } from '@/ui/organisms/confirm-sheet';
 import { DoneScreen } from '@/ui/pages/done-screen';
 import { FilmList } from '@/ui/pages/film-list';
@@ -19,6 +20,8 @@ const NOTICES: Record<Notice, string> = {
     'The last run could not be read, so it was not picked up again. The original data is still kept on this phone.',
   'not-saving': 'Changes are not being saved on this phone. They will be gone when you close the app.',
 };
+
+const isBlank = (profile: Profile) => !profile.name.trim() && !profile.notes?.trim() && profile.steps.length === 0;
 
 interface Props {
   session: Session;
@@ -40,11 +43,12 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
 
   useWakeLock(running);
 
+  const dropBlankFilms = useEffectEvent(() => {
+    if (profiles.some(isBlank)) update(profiles.filter((profile) => !isBlank(profile)));
+  });
+
   useEffect(() => {
-    const isBlank = (profile: Profile) => !profile.name.trim() && !profile.notes?.trim() && profile.steps.length === 0;
-    if (route.screen === 'films' && profiles.some(isBlank)) {
-      update(profiles.filter((profile) => !isBlank(profile)));
-    }
+    if (route.screen === 'films') dropBlankFilms();
   }, [route]);
 
   function update(next: Profile[]) {
@@ -108,12 +112,9 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
   return (
     <>
       {notices.map((notice) => (
-        <div className="notice" role="alert" key={notice}>
-          <p>{NOTICES[notice]}</p>
-          <button className="button button-ink" onClick={() => onDismissNotice(notice)}>
-            OK
-          </button>
-        </div>
+        <NoticeBanner key={notice} onDismiss={() => onDismissNotice(notice)}>
+          {NOTICES[notice]}
+        </NoticeBanner>
       ))}
       <FilmList
         profiles={profiles}
