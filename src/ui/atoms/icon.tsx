@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 const PATHS = {
   back: 'M15 5l-7 7 7 7',
   down: 'M5 9l7 7 7-7',
@@ -16,8 +18,30 @@ const PATHS = {
   skip: 'M6 5.500v13l9-6.500zM18.500 5.500v13',
 };
 
-export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
-  <svg className={`icon icon-${name}`} viewBox="0 0 24 24" aria-hidden="true">
+type IconName = keyof typeof PATHS;
+
+const SHAPES: Partial<Record<IconName, string>> = {
+  more: 'stroke-[3.6]',
+  play: 'fill-current',
+  skip: 'fill-current',
+  stop: 'fill-current',
+};
+
+interface Props {
+  name: IconName;
+  className?: string;
+}
+
+export const Icon = ({ name, className }: Props) => (
+  <svg
+    className={cn(
+      'block w-6 flex-none fill-none stroke-current stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round]',
+      SHAPES[name],
+      className,
+    )}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
     <path d={PATHS[name]} />
   </svg>
 );
