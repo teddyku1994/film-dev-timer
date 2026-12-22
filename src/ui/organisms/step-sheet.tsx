@@ -100,7 +100,7 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
         )}
       </fieldset>
 
-      <Button variant="plain" className="text-primary" onClick={onDelete}>
+      <Button variant="destructive" className="mt-4" onClick={onDelete}>
         Delete step
       </Button>
     </Sheet>

@@ -123,8 +123,9 @@ export function PushPullSheet({ profile, onChange, onClose }: Props) {
           <SettingRow>
             <h3 className="text-heading font-heading">{stopsLabel(stops)}</h3>
             <Button
-              variant="ghost"
+              variant="destructive"
               size="compact"
+              className="justify-center"
               aria-label={`Remove ${stopsLabel(stops).toLowerCase()}`}
               onClick={() => remove(stops)}
             >

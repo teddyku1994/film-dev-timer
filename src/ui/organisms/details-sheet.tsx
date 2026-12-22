@@ -34,7 +34,7 @@ export function DetailsSheet({ profile, isNew, onChange, onDelete, onClose }: Pr
         />
       </LineField>
       {!isNew && (
-        <Button variant="plain" className="text-primary" onClick={onDelete}>
+        <Button variant="destructive" className="mt-4" onClick={onDelete}>
           Delete film
         </Button>
       )}
