@@ -327,6 +327,9 @@ A label and a value on one line, like a form filled in by hand.
 
 - **Line field** (`.line-field`): Soft Text label in a 116px column, value beside it, 1px line below. No box. The line turns Safelight while editing.
 - **Time field** (`.time-field`): A 72px Control box between minus and plus. The step's own time is larger, at 100px wide and 25px type. While editing it has a 2px Safelight outline.
+- **Fixed unit** (`.with-unit`): The number is typed in a 72px Control box, like a time. The unit sits right after it, as text that cannot be edited, such as °C.
+- **Ratio:** Two such boxes with a fixed plus sign between them, for the dilution.
+- **Tip** (`.tip`): An info icon beside a label opens a short explanation in Control below the row, on hover or a tap. It covers what is under it and moves nothing.
 - **Error:** The outline turns dashed and a centred line below gives the allowed range, such as "Use 0:00 to 10:00". No colour changes.
 - **Switch** (`.switch`): 56px by 34px. Off is Ground with an Edge outline, on is Safelight with a dark knob.
 

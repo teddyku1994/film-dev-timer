@@ -1,6 +1,20 @@
 import { agitationRanges, type Agitation } from './domain/agitation';
 import { exampleProfile } from './domain/presets';
-import { GAP_RANGE, isWithin, STEP_RANGE, type Chemistry, type Profile, type Step } from './domain/profile';
+import {
+  CHEMICAL_RANGE,
+  GAP_RANGE,
+  isWithin,
+  NO_CHEMISTRY,
+  numberFrom,
+  STEP_RANGE,
+  TEMPERATURE_RANGE,
+  WATER_RANGE,
+  type Chemistry,
+  type Dilution,
+  type Profile,
+  type Range,
+  type Step,
+} from './domain/profile';
 import type { Run } from './domain/run';
 
 const PROFILES_KEY = 'film-timer.profiles';
@@ -19,11 +33,16 @@ function isAgitation(value: unknown): value is Agitation {
   return ranges.every(([key, range]) => isWithin(range, value[key]));
 }
 
+const isNumberOrNull = ({ min, max }: Range, value: unknown) =>
+  value === null || (typeof value === 'number' && value >= min && value <= max);
+
 const isChemistry = (value: unknown): value is Chemistry =>
   isRecord(value) &&
   typeof value.product === 'string' &&
-  typeof value.dilution === 'string' &&
-  typeof value.temperature === 'string';
+  isRecord(value.dilution) &&
+  isNumberOrNull(CHEMICAL_RANGE, value.dilution.chemical) &&
+  isNumberOrNull(WATER_RANGE, value.dilution.water) &&
+  isNumberOrNull(TEMPERATURE_RANGE, value.temperature);
 
 const isStep = (value: unknown): value is Step =>
   isRecord(value) &&
@@ -54,6 +73,46 @@ function isRun(value: unknown): value is Run {
     default:
       return false;
   }
+}
+
+/** Reads "1+50", "1:50" and "stock" as they were typed before a dilution was two numbers. */
+function dilutionFrom(text: string): Dilution | undefined {
+  if (/^stock$/i.test(text)) return { chemical: 1, water: 0 };
+  const parts = text.split(/[+:]/);
+  if (parts.length !== 2) return undefined;
+  const chemical = numberFrom(parts[0], CHEMICAL_RANGE);
+  const water = numberFrom(parts[1], WATER_RANGE);
+  return chemical === undefined || water === undefined ? undefined : { chemical, water };
+}
+
+/**
+ * Dilutions and temperatures used to be free text. Plain ones become numbers. Any other wording, such
+ * as "68°F", moves to the film's notes, because guessing could spoil a film.
+ */
+function withNumericChemistry(film: unknown): unknown {
+  if (!isRecord(film) || !Array.isArray(film.steps)) return film;
+  const unread: string[] = [];
+  const steps = film.steps.map((step: unknown) => {
+    if (!isRecord(step) || !isRecord(step.chemistry)) return step;
+    const chemistry = { ...step.chemistry };
+    const convert = <T>(key: 'dilution' | 'temperature', read: (text: string) => T | undefined, empty: T) => {
+      const old = chemistry[key];
+      if (typeof old !== 'string') return;
+      const text = old.trim();
+      const value = read(text);
+      if (text && value === undefined) unread.push(`${step.name || 'Step'} ${key}: ${text}`);
+      chemistry[key] = value ?? empty;
+    };
+    convert('dilution', dilutionFrom, NO_CHEMISTRY.dilution);
+    convert<number | null>(
+      'temperature',
+      (text) => numberFrom(text.replace(/\s*(°\s*C?|℃|C)$/i, ''), TEMPERATURE_RANGE),
+      null,
+    );
+    return { ...step, chemistry };
+  });
+  if (unread.length === 0) return { ...film, steps };
+  return { ...film, steps, notes: [film.notes, ...unread].filter(Boolean).join('\n') };
 }
 
 function parseJson(raw: string): unknown {
@@ -91,7 +150,7 @@ export function loadProfiles(store: Store, now: number): { profiles: Profile[]; 
   const raw = store.getItem(PROFILES_KEY);
   if (raw === null) return { profiles: [exampleProfile] };
   const saved = parseJson(raw);
-  const profiles = Array.isArray(saved) ? saved.filter(isProfile) : [];
+  const profiles = Array.isArray(saved) ? saved.map(withNumericChemistry).filter(isProfile) : [];
   if (Array.isArray(saved) && profiles.length === saved.length) return { profiles };
   backUp(store, PROFILES_KEY, raw, now);
   saveProfiles(store, profiles);
@@ -101,7 +160,8 @@ export function loadProfiles(store: Store, now: number): { profiles: Profile[]; 
 export function loadRun(store: Store, now: number): { run: Run | null; notice?: Notice } {
   const raw = store.getItem(RUN_KEY);
   if (raw === null) return { run: null };
-  const run = parseJson(raw);
+  const saved = parseJson(raw);
+  const run = isRecord(saved) ? { ...saved, profile: withNumericChemistry(saved.profile) } : saved;
   if (isRun(run)) return { run };
   backUp(store, RUN_KEY, raw, now);
   return { run: null, notice: 'run-unreadable' };

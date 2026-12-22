@@ -1,10 +1,17 @@
 import type { Agitation } from './agitation';
 
-/** What to mix for a step, in the user's own words. Empty text means not noted. */
+/** Parts of each, so 1 and 50 for 1+50. Stock is 1 and 0. Null means not noted. */
+export interface Dilution {
+  chemical: number | null;
+  water: number | null;
+}
+
+/** What to mix for a step. Empty text and null mean not noted. */
 export interface Chemistry {
   product: string;
-  dilution: string;
-  temperature: string;
+  dilution: Dilution;
+  /** In °C, within TEMPERATURE_RANGE, with at most one decimal. */
+  temperature: number | null;
 }
 
 export interface Step {
@@ -27,14 +34,20 @@ export interface Profile {
   notes?: string;
 }
 
-export interface SecondsRange {
+export interface Range {
   min: number;
   max: number;
 }
 
+/** Whole seconds. */
+export type SecondsRange = Range;
+
 export const STEP_RANGE: SecondsRange = { min: 1, max: 7200 };
 export const GAP_RANGE: SecondsRange = { min: 0, max: 600 };
 export const DEFAULT_GAP_SECONDS = 20;
+export const TEMPERATURE_RANGE: Range = { min: 0, max: 60 };
+export const CHEMICAL_RANGE: Range = { min: 0.1, max: 999 };
+export const WATER_RANGE: Range = { min: 0, max: 999 };
 
 export const isWithin = ({ min, max }: SecondsRange, value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
@@ -46,12 +59,22 @@ export const filmLabel = (profile: Profile) => profile.name.trim() || 'Untitled 
 export const stepLabel = (profile: Profile, index: number) =>
   profile.steps[index].name.trim() || `Step ${index + 1}`;
 
-export const NO_CHEMISTRY: Chemistry = { product: '', dilution: '', temperature: '' };
+export const NO_CHEMISTRY: Chemistry = {
+  product: '',
+  dilution: { chemical: null, water: null },
+  temperature: null,
+};
+
+/** For example "1+50" or "stock", or empty until both numbers are there. */
+export function dilutionText({ chemical, water }: Dilution) {
+  if (chemical === null || water === null) return '';
+  return water === 0 ? 'stock' : `${chemical}+${water}`;
+}
 
 /** For example "ID-11, stock, 20°C", or empty when nothing is noted. */
 export const chemistryLine = ({ chemistry }: Pick<Step, 'chemistry'>) =>
   chemistry
-    ? [chemistry.product, chemistry.dilution, chemistry.temperature]
+    ? [chemistry.product, dilutionText(chemistry.dilution), chemistry.temperature === null ? '' : `${chemistry.temperature}°C`]
         .map((part) => part.trim())
         .filter(Boolean)
         .join(', ')
@@ -66,4 +89,11 @@ export const formatTime = (seconds: number) =>
 export function secondsFromDigits(text: string): number {
   const digits = Number(text.replace(/\D/g, ''));
   return Math.floor(digits / 100) * 60 + (digits % 100);
+}
+
+/** Reads "20", "20.5" or "20,5". Anything else, or a number out of range, is undefined. */
+export function numberFrom(text: string, { min, max }: Range): number | undefined {
+  if (!/^\d+([.,]\d?)?$/.test(text.trim())) return undefined;
+  const value = Number(text.trim().replace(',', '.'));
+  return value >= min && value <= max ? value : undefined;
 }

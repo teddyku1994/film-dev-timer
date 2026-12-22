@@ -4,16 +4,12 @@ import {
   USUAL_AGITATION,
   type Agitation,
 } from '../domain/agitation';
-import { NO_CHEMISTRY, STEP_RANGE, type Chemistry, type Step } from '../domain/profile';
+import { NO_CHEMISTRY, STEP_RANGE, type Step } from '../domain/profile';
+import { DilutionField } from './DilutionField';
 import { Sheet } from './Sheet';
+import { TemperatureField } from './TemperatureField';
 import { TextField } from './TextField';
 import { TimeField } from './TimeField';
-
-const CHEMISTRY: [keyof Chemistry, string, string][] = [
-  ['product', 'Product', 'e.g. ID-11'],
-  ['dilution', 'Dilution', 'e.g. 1+1'],
-  ['temperature', 'Temperature', 'e.g. 20°C'],
-];
 
 const AGITATION: [keyof Agitation, string][] = [
   ['initialSeconds', 'Agitate first'],
@@ -58,16 +54,21 @@ export function StepSheet({ step, label, isNew, onChange, onDelete, onClose }: P
 
       <fieldset className="chemistry">
         <legend>Chemistry</legend>
-        {CHEMISTRY.map(([key, name, example]) => (
-          <TextField
-            key={key}
-            label={name}
-            value={chemistry[key]}
-            placeholder={example}
-            maxLength={40}
-            onChange={(value) => onChange({ chemistry: { ...chemistry, [key]: value } })}
-          />
-        ))}
+        <TextField
+          label="Product"
+          value={chemistry.product}
+          placeholder="e.g. ID-11"
+          maxLength={40}
+          onChange={(product) => onChange({ chemistry: { ...chemistry, product } })}
+        />
+        <DilutionField
+          value={chemistry.dilution}
+          onChange={(dilution) => onChange({ chemistry: { ...chemistry, dilution } })}
+        />
+        <TemperatureField
+          value={chemistry.temperature}
+          onChange={(temperature) => onChange({ chemistry: { ...chemistry, temperature } })}
+        />
       </fieldset>
 
       <fieldset className="agitation">

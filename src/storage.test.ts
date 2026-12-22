@@ -45,13 +45,59 @@ it('restores chemistry and notes', () => {
   const noted: Profile = {
     ...film,
     notes: 'Pushed one stop',
-    steps: [{ ...film.steps[0], chemistry: { product: 'ID-11', dilution: '1+1', temperature: '20°C' } }],
+    steps: [{ ...film.steps[0], chemistry: { product: 'ID-11', dilution: { chemical: 1, water: 1.5 }, temperature: 20.5 } }],
   };
   const run = { profile: noted, kind: 'paused' as const, elapsed: 5 };
   saveProfiles(store, [noted]);
   saveRun(store, run);
   expect(loadProfiles(store, 1)).toEqual({ profiles: [noted] });
   expect(loadRun(store, 1)).toEqual({ run });
+});
+
+const DILUTED = { chemical: 1, water: 50 };
+
+/** With text, as saved before these were numbers. */
+const withChemistry = (dilution: unknown, temperature: unknown, notes?: string) => ({
+  ...film,
+  ...(notes && { notes }),
+  steps: [{ ...film.steps[0], chemistry: { product: 'ID-11', dilution, temperature } }],
+});
+
+it.each([
+  ['20°C', 20],
+  ['20', 20],
+  ['20,5 °c', 20.5],
+  ['38℃', 38],
+  ['', null],
+])('reads the old temperature %j as %j, in films and in a run', (text, temperature) => {
+  data.set(PROFILES, JSON.stringify([withChemistry('1+50', text)]));
+  data.set(RUN, JSON.stringify({ profile: withChemistry('1+50', text), kind: 'running', startedAt: 5 }));
+  expect(loadProfiles(store, 1)).toEqual({ profiles: [withChemistry(DILUTED, temperature)] });
+  expect(loadRun(store, 1)).toEqual({ run: { profile: withChemistry(DILUTED, temperature), kind: 'running', startedAt: 5 } });
+});
+
+it.each(['68°F', '68', 'room'])('keeps the old temperature %j in the notes instead of guessing', (text) => {
+  data.set(PROFILES, JSON.stringify([withChemistry('1+50', text, 'Mine')]));
+  expect(loadProfiles(store, 1)).toEqual({
+    profiles: [withChemistry(DILUTED, null, `Mine\nDeveloper temperature: ${text}`)],
+  });
+});
+
+it.each([
+  ['1:50', DILUTED],
+  ['1 + 50', DILUTED],
+  ['Stock', { chemical: 1, water: 0 }],
+  ['', { chemical: null, water: null }],
+])('reads the old dilution %j', (text, dilution) => {
+  data.set(PROFILES, JSON.stringify([withChemistry(text, '20')]));
+  expect(loadProfiles(store, 1)).toEqual({ profiles: [withChemistry(dilution, 20)] });
+});
+
+it.each(['B', '1+1+98', '0:5'])('keeps the old dilution %j in the notes instead of guessing', (text) => {
+  data.set(PROFILES, JSON.stringify([withChemistry(text, '20')]));
+  expect(loadProfiles(store, 1)).toEqual({
+    profiles: [withChemistry({ chemical: null, water: null }, 20, `Developer dilution: ${text}`)],
+  });
 });
 
 it('keeps the readable films, backs up the raw data and says so once', () => {

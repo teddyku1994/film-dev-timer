@@ -29,7 +29,7 @@ The whole process runs by itself and can be followed by ear, including when to a
 ## Capabilities and Constraints
 
 - Film profiles with a name, a free note, a time to pour between steps, and ordered steps.
-- Each step has a name, a time, an optional agitation pattern, and optional chemistry: product, dilution, temperature.
+- Each step has a name, a time, an optional agitation pattern, and optional chemistry: product, dilution, temperature. The dilution is two numbers, parts of chemical and parts of water, and written like 1+50, and 1+0 is stock. The temperature is a number in °C, and the unit is fixed.
 - Preset steps and custom steps, reordering, deleting.
 - Run controls: start, pause, resume, skip step, restart step, start over, stop. Sound test. Sound recovery.
 - Runs survive reloads and calls, because the place is worked out from the clock.

@@ -29,7 +29,7 @@ export const exampleProfile: Profile = {
       name: 'Developer',
       seconds: 450,
       agitation: USUAL_AGITATION,
-      chemistry: { product: 'ID-11', dilution: 'stock', temperature: '20°C' },
+      chemistry: { product: 'ID-11', dilution: { chemical: 1, water: 0 }, temperature: 20 },
     },
     { id: 'stop-bath', name: 'Stop bath', seconds: 10, agitation: null },
     { id: 'fixer', name: 'Fixer', seconds: 300, agitation: USUAL_AGITATION },

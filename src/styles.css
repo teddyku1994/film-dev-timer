@@ -720,6 +720,7 @@ button.step:focus-visible {
 }
 
 .line-field {
+  position: relative;
   display: grid;
   grid-template-columns: 116px minmax(0, 1fr);
   align-items: center;
@@ -763,6 +764,63 @@ textarea.field {
 
 .duration .field:focus {
   outline: 2px solid var(--safelight);
+}
+
+.with-unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.with-unit .field {
+  width: 72px;
+  background: var(--control);
+  text-align: center;
+}
+
+.with-unit .field:focus {
+  outline: 2px solid var(--safelight);
+}
+
+.with-unit .field[aria-invalid='true'] {
+  outline-style: dashed;
+}
+
+.line-field .field-hint {
+  padding-block: 6px 10px;
+}
+
+.with-tip {
+  display: flex;
+  align-items: center;
+}
+
+.with-tip .icon {
+  width: 20px;
+}
+
+.with-tip .round-button {
+  margin-left: -8px;
+}
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 4px);
+  left: 0;
+  right: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--control);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.unit {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .field::placeholder {
