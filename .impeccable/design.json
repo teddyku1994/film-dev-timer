@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T06:25:32Z",
+  "title": "Design System: Film Timer",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232323",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#161616",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#cecece",
+          "#eeeeee"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "canonical": "#282828",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#858585",
+          "#aaaaaa",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#2f2f2f",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#626262",
+          "#868686",
+          "#aaaaaa",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#7e7e7e",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232323",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#aaaaaa",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#f4f4f4",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#aaaaaa",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "text-soft": {
+        "role": "neutral",
+        "displayName": "Soft Text",
+        "canonical": "#adadad",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232323",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#aaaaaa",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "liquid": {
+        "role": "primary",
+        "displayName": "Liquid",
+        "canonical": "#5e5e5e",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#222222",
+          "#404040",
+          "#5f5f5f",
+          "#828282",
+          "#a6a6a6",
+          "#cbcbcb",
+          "#eeeeee"
+        ]
+      },
+      "safelight": {
+        "role": "primary",
+        "displayName": "Safelight",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#222222",
+          "#404040",
+          "#606060",
+          "#828282",
+          "#a6a6a6",
+          "#cbcbcb",
+          "#eeeeee"
+        ]
+      },
+      "on-safelight": {
+        "role": "primary",
+        "displayName": "On Safelight",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232323",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#aaaaaa",
+          "#cdcdcd",
+          "#eeeeee"
+        ]
+      },
+      "delete": {
+        "role": "tertiary",
+        "displayName": "Delete Red",
+        "canonical": "#b3202a",
+        "tonalRamp": [
+          "#1f0001",
+          "#4a0108",
+          "#800415",
+          "#b4212b",
+          "#de4d4d",
+          "#fe7f7a",
+          "#ffbab4",
+          "#ffe9e7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "countdown": {
+        "displayName": "Countdown",
+        "purpose": "The time left. Size is worked out in BigTime.tsx to fill the width: min(calc(var(--fit) / var(--time-em)), 46dvh)."
+      },
+      "run-title": {
+        "displayName": "Run title",
+        "purpose": "The step being run."
+      },
+      "instruction": {
+        "displayName": "Instruction",
+        "purpose": "Agitate or Rest, readable from two metres."
+      },
+      "list-title": {
+        "displayName": "List title",
+        "purpose": "The heading of the film list."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The film's name on its profile."
+      },
+      "row-time": {
+        "displayName": "Row time",
+        "purpose": "The time of a step in the profile."
+      },
+      "sheet-title": {
+        "displayName": "Sheet title",
+        "purpose": "The heading of every sheet."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A film's name and total time in the list."
+      },
+      "row-title": {
+        "displayName": "Row title",
+        "purpose": "A step's name in the profile."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "The main action."
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "Typed values."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Hints in Soft Text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lifted-row",
+        "value": "0 14px 30px rgb(0 0 0 / 0.55)",
+        "purpose": "A step while it is dragged to a new place. The only shadow in the app."
+      }
+    ],
+    "motion": [
+      {
+        "name": "slide",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "--slide. Sheets, screens, presses and swiped rows."
+      },
+      {
+        "name": "press",
+        "value": "scale 0.18s var(--slide)",
+        "purpose": "Filled buttons, run controls and the live bar shrink to 0.97."
+      },
+      {
+        "name": "sheet-open",
+        "value": "transform 0.32s var(--slide)",
+        "purpose": "A sheet comes up from the bottom."
+      },
+      {
+        "name": "sheet-close",
+        "value": "transform 0.2s ease-in",
+        "purpose": "A sheet goes down. CLOSING_MS in Sheet.tsx must match."
+      },
+      {
+        "name": "swipe",
+        "value": "translate 0.25s var(--slide)",
+        "purpose": "A step row slides back over its Delete strip."
+      },
+      {
+        "name": "screen-slide",
+        "value": "0.26s var(--slide)",
+        "purpose": "View transition between screens. The screen behind moves 25%."
+      },
+      {
+        "name": "liquid-slide",
+        "value": "transform 1s linear",
+        "purpose": "The level drains or refills. RunScreen.tsx aims one second ahead to match."
+      },
+      {
+        "name": "liquid-fill",
+        "value": "transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "The tank fills at the start of a step."
+      },
+      {
+        "name": "rock",
+        "value": "0.7s ease-in-out infinite alternate, rotate(4deg) to rotate(-4deg)",
+        "purpose": "The surface while agitating. Held still while paused."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "short-screen",
+        "value": "max-height: 640px"
+      },
+      {
+        "name": "column",
+        "value": "max-width: 560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Main Button",
+      "kind": "button",
+      "refersTo": "button-main",
+      "description": "The one main action of a screen, docked under the thumb.",
+      "html": "<button class=\"ds-button-main\">Start</button>",
+      "css": ".ds-button-main { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 64px; padding: 8px 18px; border: 0; border-radius: 32px; background: var(--safelight, #ffffff); color: var(--on-safelight, #0b0b0b); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 750; line-height: 1.15; cursor: pointer; transition: scale 0.18s var(--slide, cubic-bezier(0.2, 0.8, 0.2, 1)); } .ds-button-main:hover { background: var(--safelight, #ffffff); } .ds-button-main:active { scale: 0.97; } .ds-button-main:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-button-main { transition: none; } }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Other actions, such as Start over or Keep going.",
+      "html": "<button class=\"ds-button\">Start over</button>",
+      "css": ".ds-button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 8px 18px; border: 0; border-radius: 32px; background: var(--control, #282828); color: var(--text, #f4f4f4); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 650; line-height: 1.15; cursor: pointer; transition: scale 0.18s var(--slide, cubic-bezier(0.2, 0.8, 0.2, 1)); } .ds-button:hover { background: var(--control, #282828); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-button { transition: none; } }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "The first answer in a question sheet, and turning the sound back on.",
+      "html": "<button class=\"ds-button-ink\">Stop the timer</button>",
+      "css": ".ds-button-ink { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 8px 18px; border: 0; border-radius: 32px; background: var(--text, #f4f4f4); color: var(--ground, #0b0b0b); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 650; line-height: 1.15; cursor: pointer; transition: scale 0.18s var(--slide, cubic-bezier(0.2, 0.8, 0.2, 1)); } .ds-button-ink:hover { background: var(--text, #f4f4f4); } .ds-button-ink:active { scale: 0.97; } .ds-button-ink:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-button-ink { transition: none; } }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "text-button",
+      "description": "Quiet actions in a header or under a list.",
+      "html": "<button class=\"ds-text-button\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Add steps</button>",
+      "css": ".ds-text-button { display: flex; align-items: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 24px; background: none; color: var(--text, #f4f4f4); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 650; cursor: pointer; } .ds-text-button:hover { background: none; } .ds-text-button:active { background: rgb(244 244 244 / 0.12); } .ds-text-button:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; }"
+    },
+    {
+      "name": "Pause Button",
+      "kind": "button",
+      "refersTo": "control-main",
+      "description": "The large round control in the middle of the run screen.",
+      "html": "<button class=\"ds-control-main\" aria-label=\"Pause\"><svg viewBox=\"0 0 24 24\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.5 5.5v13M15.5 5.5v13\"/></svg></button>",
+      "css": ".ds-control-main { display: grid; place-content: center; width: 104px; height: 104px; padding: 0; border: 0; border-radius: 50%; background: var(--text, #f4f4f4); color: var(--ground, #0b0b0b); cursor: pointer; transition: scale 0.18s var(--slide, cubic-bezier(0.2, 0.8, 0.2, 1)); } .ds-control-main:hover { background: var(--text, #f4f4f4); } .ds-control-main:active { scale: 0.97; } .ds-control-main:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-control-main { transition: none; } }"
+    },
+    {
+      "name": "Step Row",
+      "kind": "custom",
+      "refersTo": "step-row",
+      "description": "One step of a film, read in full. A tap opens its sheet.",
+      "html": "<button class=\"ds-step\"><span class=\"ds-step-text\"><span class=\"ds-step-name\">Developer</span><span>ID-11, stock, 20°C</span><span class=\"ds-step-agitation\">Agitate 1:00, then 0:05 every 0:30</span></span><span class=\"ds-step-time\">7:30</span></button>",
+      "css": ".ds-step { box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line, #2f2f2f); background: var(--ground, #0b0b0b); color: var(--text, #f4f4f4); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 500; line-height: 1.3; text-align: start; cursor: pointer; } .ds-step:hover { background: var(--ground, #0b0b0b); } .ds-step:active { background: var(--raised, #161616); } .ds-step:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: -3px; } .ds-step-text { flex: 1; display: grid; gap: 2px; } .ds-step-name { font-size: 21px; font-weight: 750; line-height: 1.15; } .ds-step-agitation { font-size: 15px; color: var(--text-soft, #adadad); } .ds-step-time { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; }"
+    },
+    {
+      "name": "Line Field",
+      "kind": "input",
+      "description": "A label and a value on one line, with a line below instead of a box.",
+      "html": "<label class=\"ds-line-field\">Product<input class=\"ds-field\" placeholder=\"e.g. ID-11\"></label>",
+      "css": ".ds-line-field { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; min-height: 60px; border-bottom: 1px solid var(--line, #2f2f2f); color: var(--text-soft, #adadad); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 500; } .ds-line-field:hover { border-color: var(--line, #2f2f2f); } .ds-line-field:focus-within { border-color: var(--safelight, #ffffff); } .ds-field { width: 100%; height: 48px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text, #f4f4f4); caret-color: var(--safelight, #ffffff); font: 600 18px Figtree, system-ui, sans-serif; } .ds-field:focus-visible { outline: none; } .ds-field::placeholder { color: #8f8581; font-weight: 500; opacity: 1; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "description": "Turns agitation on or off for a step.",
+      "html": "<label class=\"ds-switch\"><span>Agitate</span><input type=\"checkbox\" role=\"switch\" checked></label>",
+      "css": ".ds-switch { display: flex; align-items: center; justify-content: space-between; min-height: 56px; color: var(--text, #f4f4f4); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 19px; font-weight: 750; cursor: pointer; } .ds-switch input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 56px; height: 34px; margin: 0; border: 2px solid var(--edge, #7e7e7e); border-radius: 17px; background: var(--ground, #0b0b0b); cursor: pointer; transition: background 0.18s; } .ds-switch input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--text, #f4f4f4); transition: transform 0.18s var(--slide, cubic-bezier(0.2, 0.8, 0.2, 1)); } .ds-switch input:checked { border-color: var(--safelight, #ffffff); background: var(--safelight, #ffffff); } .ds-switch input:checked::before { background: var(--on-safelight, #0b0b0b); transform: translateX(22px); } .ds-switch input:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-switch input, .ds-switch input::before { transition: none; } }"
+    },
+    {
+      "name": "Live Bar",
+      "kind": "nav",
+      "refersTo": "live",
+      "description": "Leads back to a running timer from the film list.",
+      "html": "<button class=\"ds-live\"><span class=\"ds-live-text\"><span class=\"ds-live-film\">Ilford HP5 Plus</span><span class=\"ds-live-step\">Developer, 3:03 left</span></span><span>Open</span></button>",
+      "css": ".ds-live { box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 22px; border: 0; border-radius: 34px; background: var(--liquid, #5e5e5e); color: var(--text, #f4f4f4); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 650; text-align: start; cursor: pointer; transition: scale 0.18s var(--slide, cubic-bezier(0.2, 0.8, 0.2, 1)); } .ds-live:hover { background: var(--liquid, #5e5e5e); } .ds-live:active { scale: 0.97; } .ds-live-text { flex: 1; display: grid; } .ds-live-film { font-size: 15px; font-weight: 500; } .ds-live-step { font-size: 18px; font-weight: 750; line-height: 1.2; } .ds-live:focus-visible { outline: 3px solid var(--text, #f4f4f4); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-live { transition: none; } }"
+    },
+    {
+      "name": "The Tank",
+      "kind": "custom",
+      "refersTo": "tank-liquid",
+      "description": "The fluid countdown while agitating: the level is the time left and the surface rocks.",
+      "html": "<div class=\"ds-tank\"><div class=\"ds-tank-liquid\"><div class=\"ds-tank-waves\"></div></div><p class=\"ds-tank-state\">Step 1 of 4</p><p class=\"ds-tank-title\">Developer</p><p class=\"ds-tank-time\">7:10</p><p class=\"ds-tank-instruction\">Agitate <span>0:40</span></p></div>",
+      "css": ".ds-tank { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; width: 300px; height: 460px; padding: 56px 16px 16px; background: var(--ground, #0b0b0b); color: var(--text, #f4f4f4); font-family: Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-tank p { margin: 0; } .ds-tank-liquid { position: absolute; inset: 0; z-index: -1; transform: translateY(18%); transition: transform 1s linear; } .ds-tank-liquid::before { content: ''; position: absolute; inset: 24px 0 0; background: var(--liquid, #5e5e5e); } .ds-tank-waves { position: absolute; inset: 0 -10% auto; height: 64px; background: var(--liquid, #5e5e5e); transform: rotate(4deg); transform-origin: top; animation: ds-rock 0.7s ease-in-out infinite alternate; } @keyframes ds-rock { from { transform: rotate(4deg); } to { transform: rotate(-4deg); } } .ds-tank-state { padding-top: 60px; font-size: 20px; font-weight: 600; line-height: 1.3; } .ds-tank-title { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; } .ds-tank .ds-tank-time { margin: 20px 0; font-family: var(--numerals, 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif); font-size: 175px; font-weight: 800; line-height: 0.7; white-space: nowrap; } .ds-tank-instruction { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-radius: 20px; background: var(--text, #f4f4f4); color: var(--ground, #0b0b0b); font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; } .ds-tank-instruction span { font-family: var(--numerals, 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif); font-size: 1.3em; line-height: 0.8; letter-spacing: 0; } @media (prefers-reduced-motion: reduce) { .ds-tank-liquid { transition: none; } .ds-tank-waves { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Black Room, One Silver Liquid",
+    "overview": "The app is a darkroom with its lamp on. The ground is near-black, the text is off-white, and the one large light area is the liquid on the run screen. How much liquid is left is how much of the step is left, so the liquid carries the time.\n\nEverything else stays quiet. Films and steps are plain rows with thin lines between them, read in full before anything is edited. Editing opens in a sheet from the bottom, one part at a time.\n\nFour choices are pinned by the user and are binding. Only the user changes them.\n\n1. The theme is a darkroom.\n2. The look is modern and clean, with few cards and little colour.\n3. The palette is silver: grey liquid, white main action, no hue. The user chose it on 2026-12-22 over the earlier safelight orange. A red before that looked like blood.\n4. The motion of the fluid countdown stays: the liquid drains during a step, rocks while agitating, and refills with a falling stream while pouring.",
+    "keyCharacteristics": [
+      "Near-black ground with off-white text",
+      "No hue: a mid grey for the liquid, pure white for actions",
+      "Rows and thin lines where other apps use cards",
+      "A countdown as wide as the phone",
+      "Bottom sheets for every edit and every question"
+    ],
+    "rules": [
+      {
+        "name": "The One Liquid Rule",
+        "body": "The liquid is the only large light area in the app. If a screen without a timer has a filled area bigger than a button, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Silvers Rule",
+        "body": "Liquid takes off-white text and Safelight takes near-black text. The pairs never swap. `src/ui/colours.test.ts` checks both at 4.5:1. Off-white on Liquid is 5.9:1. A lighter Liquid stands out more from Ground but takes contrast from the text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Off-White On Liquid Rule",
+        "body": "Text on the run screen is always Text, never Soft Text, because the liquid passes behind all of it and Soft Text on Liquid is only 2.9:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tall Figures Rule",
+        "body": "The condensed face is for the countdown and the instruction's time. Times in rows and fields stay in Figtree.",
+        "section": "typography"
+      },
+      {
+        "name": "The Held Things Lift Rule",
+        "body": "A shadow means the finger is holding something. Nothing at rest has one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the liquid's four states as they are: draining, rocking, refilling with a falling stream, and holding still when paused.",
+      "**Do** use the custom properties in `src/styles.css` for colour, and add any new pair of text and background to `src/ui/colours.test.ts`.",
+      "**Do** put Text (#f4f4f4) on Liquid and On Safelight (#0b0b0b) on Safelight.",
+      "**Do** separate rows with a 1px Line and show the value large on the right.",
+      "**Do** open each edit in its own bottom sheet.",
+      "**Do** keep the main action docked at the bottom, 64px high.",
+      "**Do** turn off any new motion under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "**Don't** use red for the liquid or the main action. The user turned it down because it looked like blood.",
+      "**Don't** use Delete Red (#b3202a) anywhere but behind a swiped step.",
+      "**Don't** put films, steps or settings in cards.",
+      "**Don't** add an accent colour, or a colour for each kind of chemistry.",
+      "**Don't** use Soft Text on the run screen.",
+      "**Don't** put a panel behind the run controls. It would hide the end of the drain.",
+      "**Don't** add shadows to anything that is not being dragged."
+    ]
+  }
+}
