@@ -108,7 +108,7 @@
   --radius-lifted: 16px;
   --radius-panel: 20px;
   --radius-sheet: 28px;
-  --radius-button: 32px;
+  --radius-button: 0px;
 
   --shadow-*: initial;
   --shadow-lifted: 0 14px 30px rgb(0 0 0 / 0.55);

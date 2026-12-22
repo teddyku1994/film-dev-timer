@@ -11,7 +11,7 @@ interface Props {
 
 export function DoneScreen({ session, profile, onBack }: Props) {
   return (
-    <Tank>
+    <Tank className="short:gap-3">
       <TankBody>
         <TankTitle>Finished</TankTitle>
         <TankLine className="mt-3 text-pretty">{filmLabel(profile)} has been through all its steps.</TankLine>

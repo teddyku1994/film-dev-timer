@@ -20,8 +20,8 @@ const buttonVariants = cva('font-label', {
       default:
         'flex min-h-14 w-full items-center justify-center gap-2 rounded-button px-4.5 py-2 leading-[1.15] text-balance',
       lg: 'flex min-h-16 w-full items-center justify-center gap-2 rounded-button px-4.5 py-2 text-action leading-[1.15] font-heading text-balance',
-      compact: 'flex min-h-12 min-w-12 items-center gap-2 rounded-full px-3',
-      icon: 'grid size-12 flex-none place-items-center rounded-full',
+      compact: 'flex min-h-12 min-w-12 items-center gap-2 rounded-button px-3',
+      icon: 'grid size-12 flex-none place-items-center rounded-button',
     },
   },
   compoundVariants: [

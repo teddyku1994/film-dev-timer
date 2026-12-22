@@ -21,8 +21,7 @@ interface Props {
   skipping: keyof typeof SKIPS;
 }
 
-const SIDE =
-  'grid min-h-23 place-content-center justify-items-center gap-1 px-1.5 text-control leading-[1.1] short:min-h-18';
+const SIDE = 'grid min-h-23 place-content-center justify-items-center gap-1 text-control leading-[1.1] short:min-h-18';
 
 /** No panel behind the buttons, so the liquid can be seen draining to the end. */
 export function RunControls({ session, isPaused, skipping }: Props) {
@@ -41,7 +40,7 @@ export function RunControls({ session, isPaused, skipping }: Props) {
   };
 
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
       <Button variant="plain" size={null} className={SIDE} aria-label="Restart step" onClick={control('restart-step')}>
         <Icon name="restart" className="w-7" />
         Restart
@@ -49,7 +48,7 @@ export function RunControls({ session, isPaused, skipping }: Props) {
       <Button
         variant="inverse"
         size={null}
-        className="grid size-26 place-content-center rounded-full short:size-20"
+        className="grid size-26 place-content-center rounded-button short:size-20"
         aria-label={isPaused ? 'Resume' : 'Pause'}
         onClick={control(isPaused ? 'resume' : 'pause')}
       >

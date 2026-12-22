@@ -11,7 +11,7 @@ export const RadioGroup = ({ className, ...props }: ComponentProps<typeof RadioG
 export const RadioChip = ({ className, ...props }: ComponentProps<typeof Radio>) => (
   <Radio
     className={cn(
-      'grid min-h-12 place-items-center rounded-full bg-secondary px-4.5 font-label text-secondary-foreground data-checked:bg-foreground data-checked:text-background',
+      'grid min-h-12 place-items-center rounded-button bg-secondary px-4.5 font-label text-secondary-foreground data-checked:bg-foreground data-checked:text-background',
       className,
     )}
     {...props}

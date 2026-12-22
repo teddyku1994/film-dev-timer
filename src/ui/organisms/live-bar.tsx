@@ -27,7 +27,7 @@ export const LiveBar = ({ live, onOpen, onStop }: Props) => (
     <Button
       variant="plain"
       size={null}
-      className="flex min-h-17 min-w-0 flex-1 items-center gap-3 rounded-[34px] bg-liquid px-5.5 py-2.5 text-start font-medium"
+      className="flex min-h-17 min-w-0 flex-1 items-center gap-3 rounded-button bg-liquid px-5.5 py-2.5 text-start font-medium"
       onClick={onOpen}
     >
       <span className="grid min-w-0 flex-1">
