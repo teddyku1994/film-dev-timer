@@ -19,6 +19,10 @@ it.each(sizes)('cn keeps %s beside a text colour', (size) => {
   expect(cn(size, 'text-muted-foreground')).toBe(`${size} text-muted-foreground`);
 });
 
+it('cn keeps a line height when a size follows it', () => {
+  expect(cn('text-title leading-[1.08]', 'text-display')).toBe('leading-[1.08] text-display');
+});
+
 it.each([
   ['size', sizes],
   ['weight', weights],

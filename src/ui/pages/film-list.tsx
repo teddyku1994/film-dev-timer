@@ -21,7 +21,7 @@ interface Props {
 export function FilmList({ profiles, live, onOpen, onCreate, onOpenRun, onStop }: Props) {
   return (
     <Screen>
-      <ScreenTitle className="pt-7 pb-5 text-display leading-[1.08]">Films</ScreenTitle>
+      <ScreenTitle className="pt-7 pb-5 text-display">Films</ScreenTitle>
 
       {profiles.length === 0 ? (
         <p className="max-w-[32ch] px-1 pt-4 pb-6 text-heading text-muted-foreground">
