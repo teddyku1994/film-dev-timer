@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '../domain/profile';
 import { secondsLeft, type Position, type RunAction } from '../domain/run';
-import { entryTitle } from '../domain/timeline';
+import { entryTitle, pourLines } from '../domain/timeline';
 import type { Session } from '../session';
 import { BigTime } from './BigTime';
 import { Icon } from './Icon';
 import { Liquid } from './Liquid';
-import { POUR_OUT_PART, pourAt } from './pour';
+import { outPartOf, pourAt } from './pour';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -18,6 +18,8 @@ interface Props {
 }
 
 const ONE_TAP_MS = 500;
+/** Outside a pour, this lets the drips of one that was skipped clear in about a second. */
+const USUAL_RUNOFF_SECONDS = 4;
 
 const nextLine = (profile: Profile, next: number) =>
   next < profile.steps.length
@@ -31,7 +33,7 @@ const nextLine = (profile: Profile, next: number) =>
  */
 function liquidOf({ phase, entry, elapsed }: Props['position']) {
   const shown = Math.min(1, (elapsed + (phase === 'running' ? 1000 : 0)) / (entry.seconds * 1000));
-  return entry.kind === 'step' ? { level: 1 - shown } : pourAt(shown);
+  return entry.kind === 'step' ? { level: 1 - shown } : pourAt(shown, entry.pour);
 }
 
 function motionOf({ phase, entry, elapsed }: Props['position']) {
@@ -46,6 +48,8 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
   const paused = position.phase === 'paused';
   const pouring = entry.kind === 'gap';
   const chemistry = chemistryLine(profile.steps[pouring ? entry.next : entry.step]);
+  /** Skipping goes on to pouring in, not to the next step. */
+  const isPourInNext = pouring && entry.pour === 'out' && profile.gapSeconds > 0;
   const next = pouring ? entry.next : entry.step + 1;
   const nextChemistry = next < profile.steps.length && chemistryLine(profile.steps[next]);
 
@@ -63,7 +67,7 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         {...liquidOf(position)}
         motion={motionOf(position)}
         isShaking={interval?.kind === 'agitate'}
-        pourOutSeconds={profile.gapSeconds * POUR_OUT_PART - 1}
+        pourOutSeconds={pouring && entry.pour !== 'in' ? entry.seconds * outPartOf(entry.pour) - 1 : USUAL_RUNOFF_SECONDS}
       />
       <header className="top-bar">
         <button className="icon-button" aria-label="Back to films. The timer keeps going" onClick={onBack}>
@@ -87,8 +91,9 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         </p>
         {pouring ? (
           <h1 className="pour" aria-label={entryTitle(profile, entry)}>
-            <span>Pour out {stepLabel(profile, entry.next - 1)}</span>
-            <span>Pour in {stepLabel(profile, entry.next)}</span>
+            {pourLines(profile, entry).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </h1>
         ) : (
           <h1 className={interval && 'agitated'}>{stepLabel(profile, entry.step)}</h1>
@@ -119,9 +124,9 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         >
           <Icon name={paused ? 'play' : 'pause'} />
         </button>
-        <button className="control" aria-label={pouring ? 'Start now' : 'Skip step'} onClick={control('skip')}>
+        <button className="control" aria-label={isPourInNext ? 'Skip to pouring in' : pouring ? 'Start now' : 'Skip step'} onClick={control('skip')}>
           <Icon name="skip" />
-          {pouring ? 'Start now' : 'Skip'}
+          {pouring && !isPourInNext ? 'Start now' : 'Skip'}
         </button>
       </div>
 

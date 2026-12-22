@@ -134,6 +134,15 @@ describe('reduce', () => {
     expect(where(act(paused, 'restart-step', at(500)), at(500))).toBe(expected);
   });
 
+  it('restart step goes back to the start of the step from pouring out early and from pouring in', () => {
+    const early: Run = { ...running, profile: { ...film, pourOutSeconds: 15 } };
+    // Stop bath 80 to 85, out to 90, in to 110.
+    expect(where(early, at(87))).toBe('running gap 2, 2 of 5 s');
+    for (const seconds of [82, 87, 95]) {
+      expect(where(act(early, 'restart-step', at(seconds)), at(seconds))).toBe('running step 1, 0 of 5 s');
+    }
+  });
+
   it('starts over from anywhere with the same film, also when paused or finished', () => {
     const again = { profile: film, kind: 'running', startedAt: at(500) };
     expect(act(running, 'start-over', at(500))).toEqual(again);

@@ -344,8 +344,8 @@ The signature component (`.tank`, `src/ui/RunScreen.tsx`). The whole screen is t
 - **Draining:** During a step the level falls from full to empty, moving in a straight 1s slide between updates so it never steps.
 - **Light:** A WebGL 2 shader (`src/ui/liquidShader.ts`) shades the liquid from #6e6e6e at most down to #383838 with depth, with slow folds of light. Only a thin lit edge along the waterline, the stream and the drips goes brighter, to #d0d0d0. `src/ui/colours.test.ts` keeps Text at 4.5:1 on the brightest part under it.
 - **Agitating:** The surface sloshes between the walls, 1.5s there and back, with ripples and bubbles. Afterwards it settles until it lies flat.
-- **Pouring out:** For the first 40% of the time to pour (`POUR_OUT_PART` in `src/ui/pour.ts`) the tank is empty and the old chemical runs down the glass in uneven drips. After a skip, what was left drains away in 1s.
-- **Pouring in:** For the rest, a thin stream curves in from beyond the top right corner, narrows as it falls, and joins the rising level with ripples, splashes and bubbles.
+- **Pouring out:** For the first 40% of the time to pour (`POUR_OUT_PART` in `src/ui/pour.ts`) the tank is empty and the old chemical runs down the glass in uneven drips. After a skip, what was left drains away in 1s. When pouring out has its own time before the end of a step, it takes all of that time.
+- **Pouring in:** For the rest, or for all of the time between steps when pouring out came earlier, a thin stream curves in from beyond the top right corner, narrows as it falls, and joins the rising level with ripples, splashes and bubbles.
 - **Filling:** At the start of a step the tank fills in 0.45s.
 - **Paused:** Everything holds still where it was, and nothing is redrawn. At rest it is redrawn only as the level moves.
 - **Reduced motion:** A flat level in Liquid jumps from second to second, with no waves, drips or stream. Browsers without WebGL 2 get the same flat level, but it slides.

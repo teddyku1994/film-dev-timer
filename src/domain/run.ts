@@ -80,8 +80,9 @@ export function reduce(current: Run | null, action: RunAction, now: number): Run
     case 'skip':
       return endOf(entry) < totalSeconds(profile) ? runFrom(endOf(entry) * 1000) : { profile, kind: 'done' };
     case 'restart-step': {
-      const begin = entry.kind === 'step' ? entry.begin : entry.begin - profile.steps[entry.next - 1].seconds;
-      return runFrom(begin * 1000);
+      const step = entry.kind === 'step' ? entry.step : entry.next - 1;
+      const start = timelineOf(profile).find((candidate) => candidate.kind === 'step' && candidate.step === step);
+      return runFrom((start ?? entry).begin * 1000);
     }
     default: {
       const unhandled: never = action.type;

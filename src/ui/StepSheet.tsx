@@ -20,6 +20,8 @@ const AGITATION: [keyof Agitation, string][] = [
 interface Props {
   step: Step;
   label: string;
+  /** The part of its end that goes to pouring out, when there is no agitation. */
+  pourOutSeconds: number;
   /** A new custom step needs its name first. */
   isNew: boolean;
   onChange: (change: Partial<Step>) => void;
@@ -28,7 +30,7 @@ interface Props {
 }
 
 /** Everything about one step. Changes are saved as they are made. */
-export function StepSheet({ step, label, isNew, onChange, onDelete, onClose }: Props) {
+export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDelete, onClose }: Props) {
   const { agitation, chemistry = NO_CHEMISTRY } = step;
 
   return (
@@ -95,7 +97,7 @@ export function StepSheet({ step, label, isNew, onChange, onDelete, onClose }: P
                 />
               </div>
             ))}
-            <p className="note">{describeAgitation(step, agitation)}.</p>
+            <p className="note">{describeAgitation({ ...step, seconds: step.seconds - pourOutSeconds }, agitation)}.</p>
           </>
         )}
       </fieldset>

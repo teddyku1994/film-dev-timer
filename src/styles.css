@@ -440,8 +440,12 @@ button.step:active {
 }
 
 .steps {
-  margin: 22px calc(-1 * var(--gutter)) 14px;
+  margin: 22px calc(-1 * var(--gutter)) 6px;
   border-top: 1px solid var(--line);
+}
+
+.reorder-note {
+  margin-top: 8px;
 }
 
 .step {
@@ -579,10 +583,14 @@ button.step:focus-visible {
   line-height: 1.2;
 }
 
-.pour-row {
+.pour-settings {
   margin: 6px calc(-1 * var(--gutter)) 16px;
-  padding: 6px var(--row-inset);
+  padding: 6px var(--row-inset) 14px;
   border-block: 1px solid var(--line);
+}
+
+.pour-settings .note {
+  padding: 6px 0 0;
 }
 
 .time-field {

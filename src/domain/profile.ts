@@ -27,8 +27,10 @@ export interface Step {
 export interface Profile {
   id: string;
   name: string;
-  /** Time to pour between two steps, in whole seconds within GAP_RANGE. */
+  /** Extra time to pour between two steps, in whole seconds within GAP_RANGE. 0 means none. */
   gapSeconds: number;
+  /** How long before a step ends to start pouring it out, within POUR_OUT_RANGE. Missing or 0 means at its end. */
+  pourOutSeconds?: number;
   steps: Step[];
   /** Missing in films saved before notes existed. */
   notes?: string;
@@ -45,6 +47,8 @@ export type SecondsRange = Range;
 export const STEP_RANGE: SecondsRange = { min: 1, max: 7200 };
 export const GAP_RANGE: SecondsRange = { min: 0, max: 600 };
 export const DEFAULT_GAP_SECONDS = 20;
+export const POUR_OUT_RANGE: SecondsRange = { min: 0, max: 120 };
+export const DEFAULT_POUR_OUT_SECONDS = 10;
 export const TEMPERATURE_RANGE: Range = { min: 0, max: 60 };
 export const CHEMICAL_RANGE: Range = { min: 0.1, max: 999 };
 export const WATER_RANGE: Range = { min: 0, max: 999 };

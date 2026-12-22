@@ -1,6 +1,6 @@
 # Film Timer
 
-A phone timer for developing film. Each film has its own steps, and each step has its own time and, if you want, its own agitation pattern. Between steps there is time to pour, which you set per film. After Start the whole film runs by itself, so you can leave the phone out of sight and work by ear:
+A phone timer for developing film. Each film has its own steps, and each step has its own time and, if you want, its own agitation pattern. You choose per film when to pour: before a step ends, in extra time between steps, both or neither. After Start the whole film runs by itself, so you can leave the phone out of sight and work by ear:
 
 - three rising notes when it is time for the next thing: a pour or a step begins
 - a fast rattle when it is time to agitate, and three soft sinking notes when it is time to stop

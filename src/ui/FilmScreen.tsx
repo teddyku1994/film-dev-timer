@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EXAMPLE_ID } from '../domain/presets';
-import { filmLabel, formatTime, GAP_RANGE, newId, stepLabel, type Profile, type Step } from '../domain/profile';
-import { totalSeconds } from '../domain/timeline';
+import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step } from '../domain/profile';
+import { pourOutOf, totalSeconds } from '../domain/timeline';
 import type { Session } from '../session';
 import { AddStepsSheet } from './AddStepsSheet';
 import { ConfirmSheet } from './ConfirmSheet';
@@ -9,10 +9,10 @@ import { DetailsSheet } from './DetailsSheet';
 import { timesNote } from './FilmList';
 import { Icon } from './Icon';
 import { prefersLessMotion } from './motion';
+import { PourSettings } from './PourSettings';
 import { SoundsSheet } from './SoundsSheet';
 import { StepList } from './StepList';
 import { StepSheet } from './StepSheet';
-import { TimeField } from './TimeField';
 
 type OpenSheet =
   | { kind: 'details'; isNew: boolean }
@@ -70,7 +70,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
         </button>
       </header>
       <h1>{filmLabel(profile)}</h1>
-      {!isEmpty && <p className="film-total">{formatTime(totalSeconds(profile))} in total with pouring</p>}
+      {!isEmpty && <p className="film-total">{formatTime(totalSeconds(profile))} in total{profile.gapSeconds > 0 && ' with pouring'}</p>}
       {profile.notes?.trim() && <p className="film-notes">{profile.notes.trim()}</p>}
 
       {isEmpty ? (
@@ -83,9 +83,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
             onOpen={(id) => setSheet({ kind: 'step', id, isNew: false })}
             onChange={setSteps}
           />
-          <p className="note">
-            {isReordering ? 'Drag the handles to move steps.' : 'Tap a step to set its time, chemistry or agitation. Swipe it left to delete it.'}
-          </p>
+          {isReordering && <p className="note reorder-note">Drag the handles to move steps.</p>}
         </>
       )}
 
@@ -105,16 +103,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
       </div>
 
       {steps.length > 1 && (
-        <div className="time-row pour-row">
-          <span aria-hidden="true">Time to pour between steps</span>
-          <TimeField
-            label="Time to pour between steps"
-            seconds={profile.gapSeconds}
-            range={GAP_RANGE}
-            by={5}
-            onChange={(gapSeconds) => onChange({ ...profile, gapSeconds })}
-          />
-        </div>
+        <PourSettings profile={profile} onChange={(change) => onChange({ ...profile, ...change })} />
       )}
       {!isEmpty && <p className="note">{timesNote(profile.id === EXAMPLE_ID)}</p>}
 
@@ -164,6 +153,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
           key={sheet.id}
           step={steps[editing]}
           label={stepLabel(profile, editing)}
+          pourOutSeconds={pourOutOf(profile, editing)}
           isNew={sheet.isNew}
           onChange={(change) =>
             setSteps(steps.map((step, index) => (index === editing ? { ...step, ...change } : step)))

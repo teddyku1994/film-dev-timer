@@ -42,6 +42,17 @@ describe('cuesFor', () => {
     expect(pourSounds(1)).toEqual(['next@1']);
   });
 
+  it('counts down to pouring out early, then to the end of the step', () => {
+    const steps = [60, 2].map((seconds) => ({ seconds, agitation: null }));
+    expect(shape(cuesFor(timelineOf({ gapSeconds: 0, pourOutSeconds: 10, steps }))).slice(9)).toEqual([
+      'tick@48', 'tick@49',
+      'next@50',
+      'tick@57', 'tick@58', 'tick@59',
+      'next@60',
+      'finished@62',
+    ]);
+  });
+
   it('never overlaps two cues', () => {
     for (let gap = 0; gap <= 12; gap++) {
       expectNoOverlap(cuesOf(gap, 1, 2, 3, 4, 9, 10, 11, 12, 13, 1));

@@ -46,6 +46,7 @@ it('restores chemistry and notes', () => {
     ...film,
     notes: 'Pushed one stop',
     steps: [{ ...film.steps[0], chemistry: { product: 'ID-11', dilution: { chemical: 1, water: 1.5 }, temperature: 20.5 } }],
+    pourOutSeconds: 10,
   };
   const run = { profile: noted, kind: 'paused' as const, elapsed: 5 };
   saveProfiles(store, [noted]);
@@ -106,6 +107,7 @@ it('keeps the readable films, backs up the raw data and says so once', () => {
     { ...film, steps: [{ ...film.steps[0], seconds: 0 }] },
     { ...film, gapSeconds: 601 },
     { ...film, notes: 5 },
+    { ...film, pourOutSeconds: -1 },
     { ...film, steps: [{ ...film.steps[0], chemistry: { product: 'ID-11' } }] },
     { ...film, steps: [{ ...film.steps[0], agitation: { initialSeconds: 0, restSeconds: 25, agitateSeconds: 0 } }] },
     { ...film, steps: [{ ...film.steps[0], agitation: { initialSeconds: 60, restSeconds: 0, agitateSeconds: 5 } }] },

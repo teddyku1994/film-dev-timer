@@ -6,6 +6,7 @@ import {
   isWithin,
   NO_CHEMISTRY,
   numberFrom,
+  POUR_OUT_RANGE,
   STEP_RANGE,
   TEMPERATURE_RANGE,
   WATER_RANGE,
@@ -57,6 +58,7 @@ const isProfile = (value: unknown): value is Profile =>
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
   isWithin(GAP_RANGE, value.gapSeconds) &&
+  (value.pourOutSeconds === undefined || isWithin(POUR_OUT_RANGE, value.pourOutSeconds)) &&
   Array.isArray(value.steps) &&
   value.steps.every(isStep) &&
   (value.notes === undefined || typeof value.notes === 'string');
