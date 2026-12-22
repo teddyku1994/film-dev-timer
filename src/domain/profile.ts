@@ -63,6 +63,9 @@ export const newId = () => Date.now().toString(36) + Math.random().toString(36).
 
 export const filmLabel = (profile: Profile) => profile.name.trim() || 'Untitled film';
 
+export const timesNote = (hasExample: boolean) =>
+  `${hasExample ? 'The example times are for ID-11 stock at 20°C. ' : ''}Check every time against your chemistry's own instructions.`;
+
 export const stepLabel = (profile: Profile, index: number) => profile.steps[index].name.trim() || `Step ${index + 1}`;
 
 export const NO_CHEMISTRY: Chemistry = {
