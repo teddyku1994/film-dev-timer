@@ -89,11 +89,8 @@ rounded:
   field: "12px"
   lifted: "16px"
   instruction: "20px"
-  text-button: "24px"
   sheet: "28px"
-  button: "32px"
-  live: "34px"
-  circle: "50%"
+  button: "0px"
 spacing:
   row-inset: "4px"
   dock-gap: "10px"
@@ -121,17 +118,17 @@ components:
     height: "56px"
   text-button:
     textColor: "{colors.foreground}"
-    rounded: "{rounded.text-button}"
+    rounded: "{rounded.button}"
     padding: "0 12px"
     height: "48px"
   round-button:
     textColor: "{colors.muted-foreground}"
-    rounded: "{rounded.circle}"
+    rounded: "{rounded.button}"
     size: "48px"
   control-main:
     backgroundColor: "{colors.foreground}"
     textColor: "{colors.background}"
-    rounded: "{rounded.circle}"
+    rounded: "{rounded.button}"
     size: "104px"
   step-row:
     backgroundColor: "{colors.background}"
@@ -169,7 +166,7 @@ components:
   live:
     backgroundColor: "{colors.liquid}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.live}"
+    rounded: "{rounded.button}"
     padding: "10px 22px"
     height: "68px"
   tank-liquid:
@@ -214,7 +211,7 @@ Neutral blacks, greys and off-whites, like a black and white print. The only hue
 
 ### Primary
 
-- **Primary** (`--primary`, #ffffff): Pure white, the lamp of this dark room. It fills the main action (Start, Back to films) and a switch that is on. It also marks the field being edited, the text cursor and selected text. Text on it is always Primary Foreground.
+- **Primary** (`--primary`, #ffffff): Pure white, the lamp of this dark room. It fills the main action (New film, Start, Back to films) and a switch that is on. It also marks the field being edited, the text cursor and selected text. Text on it is always Primary Foreground.
 - **Primary Foreground** (`--primary-foreground`, #0b0b0b): Text and the switch knob on Primary.
 - **Liquid** (`--liquid`, #5e5e5e): A mid grey, dark enough to carry off-white text. It is the middle tone of the tank and the pouring stream, and the fill of the bar that leads back to a running timer.
 
@@ -293,7 +290,7 @@ The app is flat, apart from the liquid. Depth is three tones: Background for scr
 
 ## Shapes
 
-Rows and lines are square and run the full width of the column. Things to press are round: buttons are pills (32px), and icon buttons, step badges and the pause button are circles. Fields that need a fill have 12px corners, the Agitate block 20px, and sheets 28px on the top two corners only.
+Rows and lines are square and run the full width of the column. Buttons are square too, whatever their size: `--radius-button` is 0, and icon buttons, the pause button, the live bar and choices all use it. Step badges are circles. Fields that need a fill have 12px corners, the Agitate block 20px, and sheets 28px on the top two corners only.
 
 Icons are drawn as 24px line art in `src/ui/atoms/icon.tsx`, with round ends and a 2.2 stroke. Play and skip are filled. The liquid is not drawn as an icon or a flat shape: a shader lights it.
 
@@ -303,14 +300,14 @@ Components live in `src/ui` by size. **Atoms** are single controls and know noth
 
 ### Buttons
 
-Large, round and calm. All are variants of `src/ui/atoms/button.tsx`. They give way under the finger instead of reacting to hover, as there is none on a phone.
+Large, square and calm. All are variants of `src/ui/atoms/button.tsx`. They give way under the finger instead of reacting to hover, as there is none on a phone.
 
 - **Main** (`primary`, size `lg`): Primary fill, Primary Foreground text, 64px high, 21px at 750. At most one on a screen. Never on the run screen, where pausing matters most.
 - **Secondary** (`secondary`): Secondary fill, Foreground text, 56px high, 17px at 650.
 - **Inverse** (`inverse`): Foreground fill with Background text. It is the first answer in a question sheet and the button that turns the sound back on.
 - **Ghost** (`ghost`, size `compact`): No fill, 48px high. Push / pull, Edit details, Add steps, Reorder, Done.
-- **Icon** (`ghost` or `subtle`, size `icon`): 48px circles, 56px on the run screen. Every one has a spoken label.
-- **Delete** (`destructive`): Destructive fill. Delete film and Delete step are a square bar (`delete-bar.tsx`), 56px high and as wide as the lines in the sheet. It touches the line above it, or sits 16px below text. In a question sheet it is a pill in the place of Inverse. Remove, beside a push or pull, is a 48px pill. Stopping a timer deletes nothing, so it is never red.
+- **Icon** (`ghost` or `subtle`, size `icon`): 48px squares, 56px on the run screen. Every one has a spoken label.
+- **Delete** (`destructive`): Destructive fill. Delete film and Delete step are a square bar (`delete-bar.tsx`), 56px high and as wide as the lines in the sheet. It touches the line above it, or sits 16px below text. In a question sheet it takes the place of Inverse. Remove, beside a push or pull, is 48px high. Stopping a timer deletes nothing, so it is never red.
 - **Pressed:** Filled buttons, the run controls and the live bar shrink to 97% in 0.18s. Ghost buttons get a 12% off-white fill, and minus and plus turn Secondary.
 - **Focus:** A 3px Foreground outline, 3px outside the shape. On rows it sits 3px inside.
 - **Disabled:** 40% opacity, used by minus and plus at the end of their range, and by a push or pull that is already added.
@@ -338,14 +335,14 @@ A label and a value on one line, like a form filled in by hand.
 - **Fixed unit**: The number is typed in a 72px Secondary box, like a time. The unit sits right after it, as text that cannot be edited, such as °C.
 - **Ratio:** Two such boxes with a fixed plus sign between them, for the dilution.
 - **Tip** (`info-tip.tsx`): An info icon beside a label opens a short explanation in Secondary below the row, on hover or a tap. It covers what is under it and moves nothing.
-- **Choice** (`stop-picker.tsx`): Pills in Secondary, 48px high, that wrap. The chosen one is Foreground with Background text. Only for push and pull on a film.
-- **Stops to add**: Pills in Secondary in the Push and pull sheet, 48px high and four to a line. A row shows 1 to 3 and More, which shows the rest up to 9. The times for each one added are below, under a 1px line and a heading with Remove beside it. Each time has the name of its step.
+- **Choice** (`stop-picker.tsx`): Square buttons in Secondary, 48px high, that wrap. The chosen one is Foreground with Background text. Only for push and pull on a film.
+- **Stops to add**: Square buttons in Secondary in the Push and pull sheet, 48px high and four to a line. A row shows 1 to 3 and More, which shows the rest up to 9. The times for each one added are below, under a 1px line and a heading with Remove beside it. Each time has the name of its step.
 - **Error:** The outline turns dashed and a centred line below gives the allowed range, such as "Use 0:00 to 10:00". No colour changes.
 - **Switch** (`switch-field.tsx`): 56px by 34px. Off is Background with a Control Border outline, on is Primary with a dark knob. The knob is 22px, and 10% larger when dark, so that both look the same size.
 
 ### Live bar
 
-A pill in Liquid (`live-bar.tsx`), docked above New film while a timer runs. It names the film, the step and the time left, and opens the run screen. It is the only place outside the run screen that uses Liquid.
+A square bar in Liquid (`live-bar.tsx`), docked above New film while a timer runs. It names the film, the step and the time left, and opens the run screen. It is the only place outside the run screen that uses Liquid.
 
 ### The tank
 
@@ -360,7 +357,7 @@ The signature component (`src/ui/templates/tank.tsx`). The whole screen is the t
 - **Paused:** Everything holds still where it was, and nothing is redrawn. At rest it is redrawn only as the level moves.
 - **Reduced motion:** A flat level in Liquid jumps from second to second, with no waves, drips or stream. Browsers without WebGL 2 get the same flat level, but it slides.
 - **Agitate block:** Off-white with Background text (`instruction.tsx`). A filled block means move, plain text means leave the tank alone.
-- **Controls:** Restart and Skip have an icon over a word, with no fill. Pause is a 104px off-white circle between them.
+- **Controls:** Restart and Skip have an icon over a word, with no fill. Pause is a 104px off-white square between them.
 
 ### Moving between screens
 

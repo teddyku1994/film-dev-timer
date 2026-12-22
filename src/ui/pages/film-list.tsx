@@ -39,7 +39,7 @@ export function FilmList({ profiles, live, onOpen, onCreate, onOpenRun, onStop }
 
       <Dock>
         {live && <LiveBar live={live} onOpen={onOpenRun} onStop={onStop} />}
-        <Button className="w-auto self-center px-6" onClick={onCreate}>
+        <Button variant="primary" size="lg" className="w-auto self-center px-6" onClick={onCreate}>
           <Icon name="plus" />
           New film
         </Button>
