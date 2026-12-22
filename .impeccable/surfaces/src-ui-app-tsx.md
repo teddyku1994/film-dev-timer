@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "src-ui-app-tsx"
-primary_target: "src/ui/App.tsx"
+primary_target: "src/app.tsx"
 related_targets: ["src/styles.css"]
 ---
 
