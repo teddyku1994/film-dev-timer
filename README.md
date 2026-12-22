@@ -26,6 +26,8 @@ npm run dev
 
 ```sh
 npm test
+npm run lint
+npm run format
 npm run build
 npm run preview
 ```
@@ -43,6 +45,7 @@ Open the installed app once while online so it can save itself for offline use. 
 
 ## How the timer and the sound work
 
+- `src/ui` holds the components by size: atoms, molecules, organisms, templates and pages. They stand on [shadcn](https://ui.shadcn.com) and [UI SDK](https://ui-sdk.dev). Colours and type sizes are named for their job in `src/styles.css`, and `DESIGN.md` says when to use each.
 - `src/domain/timeline.ts` lays out the steps and pours of a film, and `src/domain/agitation.ts` the agitating and resting inside a step. The sounds, the screens and the totals all come from these two.
 - `src/domain/run.ts` works out the current place from the wall clock. Nothing counts down, so a phone call, a reload or a crash does not change the time.
 - `src/audio/cues.ts` lists every sound of a run, and `src/audio/wav.ts` renders them into one track. The phone plays the sounds even when it slows the page down, because no timer in the page has to fire.
