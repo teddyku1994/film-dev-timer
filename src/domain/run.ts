@@ -1,5 +1,6 @@
+import type { Interval } from './agitation';
 import type { Profile } from './profile';
-import { endOf, timelineOf, totalSeconds, type Entry } from './timeline';
+import { endOf, entryTitle, timelineOf, totalSeconds, type Entry } from './timeline';
 
 /** `profile` is a snapshot, so editing the film cannot change a run in progress. */
 export type Run = { profile: Profile } & (
@@ -8,9 +9,15 @@ export type Run = { profile: Profile } & (
   | { kind: 'done' }
 );
 
-/** `elapsed` and `remaining` are milliseconds within the entry. */
+/** `elapsed` and `remaining` are milliseconds within the entry, or within the interval of a step. */
 export type Position =
-  | { phase: 'running' | 'paused'; entry: Entry; elapsed: number; remaining: number }
+  | {
+      phase: 'running' | 'paused';
+      entry: Entry;
+      elapsed: number;
+      remaining: number;
+      interval?: { kind: Interval['kind']; remaining: number };
+    }
   | { phase: 'done' };
 
 export type RunAction =
@@ -22,12 +29,22 @@ export function positionAt(run: Run, now: number): Position {
   const elapsed = run.kind === 'paused' ? run.elapsed : Math.max(0, now - run.startedAt);
   const entry = timelineOf(run.profile).find((candidate) => elapsed < endOf(candidate) * 1000);
   if (!entry) return { phase: 'done' };
+  const inEntry = elapsed - entry.begin * 1000;
+  const interval =
+    entry.kind === 'step' ? entry.intervals.find((candidate) => inEntry < candidate.end * 1000) : undefined;
   return {
     phase: run.kind,
     entry,
-    elapsed: elapsed - entry.begin * 1000,
-    remaining: endOf(entry) * 1000 - elapsed,
+    elapsed: inEntry,
+    remaining: entry.seconds * 1000 - inEntry,
+    interval: interval && { kind: interval.kind, remaining: interval.end * 1000 - inEntry },
   };
+}
+
+/** For example "Developer, agitate". */
+export function positionTitle(profile: Profile, { entry, interval }: Exclude<Position, { phase: 'done' }>) {
+  const title = entryTitle(profile, entry);
+  return interval ? `${title}, ${interval.kind}` : title;
 }
 
 /** Records the end of a run that finished while nobody was looking. */

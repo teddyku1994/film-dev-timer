@@ -1,6 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import type { CSSProperties } from 'react';
 import { formatTime, STEP_RANGE, type Step } from '../domain/profile';
+import { AgitationFields } from './AgitationFields';
 import { liquidOf } from './colours';
 import { DurationInput } from './DurationInput';
 import { prefersLessMotion } from './motion';
@@ -63,11 +64,13 @@ export function StepRow({ step, index, label, focusName, onChange, onDelete }: P
           range={STEP_RANGE}
           onChange={(seconds) => onChange({ seconds })}
         />
-        <button className="icon-button" aria-label={`Delete ${label}`} onClick={onDelete}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+        <AgitationFields step={step} label={label} onChange={(agitation) => onChange({ agitation })}>
+          <button className="icon-button" aria-label={`Delete ${label}`} onClick={onDelete}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </AgitationFields>
       </div>
     </li>
   );

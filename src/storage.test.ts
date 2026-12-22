@@ -18,7 +18,7 @@ const film: Profile = {
   id: 'a',
   name: 'Tri-X',
   gapSeconds: 20,
-  steps: [{ id: 's', name: 'Developer', seconds: 60 }],
+  steps: [{ id: 's', name: 'Developer', seconds: 60, agitation: { initialSeconds: 60, restSeconds: 25, agitateSeconds: 5 } }],
 };
 const PROFILES = 'film-timer.profiles';
 const RUN = 'film-timer.run';
@@ -46,6 +46,8 @@ it('keeps the readable films, backs up the raw data and says so once', () => {
     film,
     { ...film, steps: [{ ...film.steps[0], seconds: 0 }] },
     { ...film, gapSeconds: 601 },
+    { ...film, steps: [{ ...film.steps[0], agitation: { initialSeconds: 0, restSeconds: 25, agitateSeconds: 0 } }] },
+    { ...film, steps: [{ ...film.steps[0], agitation: { initialSeconds: 60, restSeconds: 0, agitateSeconds: 5 } }] },
   ]);
   data.set(PROFILES, raw);
   expect(loadProfiles(store, 7)).toEqual({ profiles: [film], notice: 'films-unreadable' });

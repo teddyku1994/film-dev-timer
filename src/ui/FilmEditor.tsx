@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { EXAMPLE_ID, formatTime, GAP_RANGE, newId, stepCount, stepLabel, type Profile, type Step } from '../domain/profile';
+import { EXAMPLE_ID } from '../domain/presets';
+import { formatTime, GAP_RANGE, newId, stepCount, stepLabel, type Profile, type Step } from '../domain/profile';
 import { totalSeconds } from '../domain/timeline';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DurationInput } from './DurationInput';

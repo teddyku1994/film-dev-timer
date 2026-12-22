@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { filmLabel, stepLabel, type Profile } from '../domain/profile';
 import type { Session } from '../session';
 import { BigTime } from './BigTime';
 import { nextLine } from './RunScreen';
+import { SoundsDialog } from './SoundsDialog';
 
 interface Props {
   session: Session;
@@ -13,6 +14,7 @@ interface Props {
 
 export function ReadyScreen({ session, profile, onStart, onBack }: Props) {
   useEffect(() => session.endSoundTest, [session]);
+  const [isTesting, setIsTesting] = useState(false);
   const name = stepLabel(profile, 0);
 
   return (
@@ -28,7 +30,7 @@ export function ReadyScreen({ session, profile, onStart, onBack }: Props) {
         <BigTime seconds={profile.steps[0].seconds} />
         <p className="tank-line numerals">{nextLine(profile, 1)}</p>
       </div>
-      <button className="button button-wide" onClick={session.testSounds}>
+      <button className="button button-wide" onClick={() => setIsTesting(true)}>
         Test sounds
       </button>
       <button
@@ -40,6 +42,7 @@ export function ReadyScreen({ session, profile, onStart, onBack }: Props) {
       >
         Start {name}
       </button>
+      {isTesting && <SoundsDialog onPlay={session.testSounds} onClose={() => setIsTesting(false)} />}
     </main>
   );
 }

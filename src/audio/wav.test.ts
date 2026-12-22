@@ -3,7 +3,15 @@ import { timelineOf } from '../domain/timeline';
 import { cueEnd, cuesFor } from './cues';
 import { renderWav, SAMPLE_RATE } from './wav';
 
-const cues = cuesFor(timelineOf({ gapSeconds: 6, steps: [{ seconds: 12 }, { seconds: 4 }] }));
+const cues = cuesFor(
+  timelineOf({
+    gapSeconds: 6,
+    steps: [
+      { seconds: 12, agitation: { initialSeconds: 2, restSeconds: 3, agitateSeconds: 2 } },
+      { seconds: 4, agitation: null },
+    ],
+  }),
+);
 const wav = renderWav(cues);
 const samples = new Int16Array(wav, 44);
 

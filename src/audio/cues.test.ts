@@ -3,7 +3,11 @@ import { timelineOf } from '../domain/timeline';
 import { canJump, cueEnd, cuesFor, type Cue } from './cues';
 
 const cuesOf = (gapSeconds: number, ...durations: number[]) =>
-  cuesFor(timelineOf({ gapSeconds, steps: durations.map((seconds) => ({ seconds })) }));
+  cuesFor(timelineOf({ gapSeconds, steps: durations.map((seconds) => ({ seconds, agitation: null })) }));
+const agitated = (seconds: number, initialSeconds: number, restSeconds: number, agitateSeconds: number) =>
+  cuesFor(timelineOf({ gapSeconds: 0, steps: [{ seconds, agitation: { initialSeconds, restSeconds, agitateSeconds } }] }));
+const expectNoOverlap = (cues: Cue[]) =>
+  cues.slice(1).forEach((cue, index) => expect(cue.at).toBeGreaterThan(cueEnd(cues[index])));
 const shape = (cues: Cue[]) => cues.map(({ kind, at }) => `${kind}@${at}`);
 
 describe('cuesFor', () => {
@@ -40,8 +44,60 @@ describe('cuesFor', () => {
 
   it('never overlaps two cues', () => {
     for (let gap = 0; gap <= 12; gap++) {
-      const cues = cuesOf(gap, 1, 2, 3, 4, 9, 10, 11, 12, 13, 1);
-      cues.slice(1).forEach((cue, index) => expect(cue.at).toBeGreaterThan(cueEnd(cues[index])));
+      expectNoOverlap(cuesOf(gap, 1, 2, 3, 4, 9, 10, 11, 12, 13, 1));
+    }
+  });
+});
+
+describe('agitation sounds', () => {
+  it('follow the user example of 11:00 with 1:00, then 0:25 and 0:05', () => {
+    const cues = shape(agitated(660, 60, 25, 5));
+    expect(cues.slice(0, 6)).toEqual([
+      'step-start@0', 'agitate-start@0.75', 'agitate-stop@60', 'agitate-start@85', 'agitate-stop@90', 'agitate-start@115',
+    ]);
+    expect(cues.filter((cue) => cue.startsWith('agitate-start'))).toHaveLength(21);
+    expect(cues.filter((cue) => cue.startsWith('agitate-stop'))).toHaveLength(20);
+    expect(cues.slice(-12)).toEqual([
+      'agitate-stop@630',
+      'tick@650', 'tick@651', 'tick@652', 'tick@653', 'tick@654',
+      'agitate-start@655',
+      'tick@656', 'last-tick@657', 'last-tick@658', 'last-tick@659',
+      'finished@660',
+    ]);
+  });
+
+  it('replace the tick on their second and leave the other ticks alone', () => {
+    expect(shape(agitated(20, 5, 7, 3)).slice(2)).toEqual([
+      'agitate-stop@5',
+      'tick@10', 'tick@11', 'agitate-start@12', 'tick@13', 'tick@14', 'agitate-stop@15', 'tick@16',
+      'last-tick@17', 'last-tick@18', 'last-tick@19',
+      'finished@20',
+    ]);
+  });
+
+  it('have no stop when agitation lasts to the end of the step', () => {
+    expect(shape(agitated(5, 60, 25, 5))).toEqual([
+      'step-start@0', 'agitate-start@0.75', 'last-tick@2', 'last-tick@3', 'last-tick@4', 'finished@5',
+    ]);
+  });
+
+  it('start with only the chime when the step begins with a rest', () => {
+    expect(shape(agitated(40, 0, 25, 5)).slice(0, 3)).toEqual(['step-start@0', 'agitate-start@25', 'agitate-stop@30']);
+  });
+
+  it('drop the start sound when a one second agitation has no room for it after the chime', () => {
+    expect(shape(agitated(30, 1, 15, 2)).slice(0, 3)).toEqual(['step-start@0', 'agitate-stop@1', 'agitate-start@16']);
+  });
+
+  it('never overlap any other sound', () => {
+    for (const seconds of [1, 2, 3, 5, 11, 12, 29, 61, 95]) {
+      for (const initial of [0, 1, 2, 3, 10, 60]) {
+        for (const rest of [1, 2, 3, 9, 25]) {
+          for (const agitate of [0, 1, 2, 5, 30]) {
+            if (initial > 0 || agitate > 0) expectNoOverlap(agitated(seconds, initial, rest, agitate));
+          }
+        }
+      }
     }
   });
 });

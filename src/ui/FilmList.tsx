@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { EXAMPLE_ID, filmLabel, formatTime, stepCount, type Profile } from '../domain/profile';
+import { EXAMPLE_ID } from '../domain/presets';
+import { filmLabel, formatTime, stepCount, type Profile } from '../domain/profile';
 import type { Position, Run } from '../domain/run';
 import { entryTitle, timelineOf, totalSeconds } from '../domain/timeline';
 import { liquidOf } from './colours';

@@ -8,9 +8,9 @@ const film: Profile = {
   name: 'Test film',
   gapSeconds: 20,
   steps: [
-    { id: 'a', name: 'Developer', seconds: 60 },
-    { id: 'b', name: 'Stop bath', seconds: 10 },
-    { id: 'c', name: 'Fixer', seconds: 30 },
+    { id: 'a', name: 'Developer', seconds: 60, agitation: null },
+    { id: 'b', name: 'Stop bath', seconds: 10, agitation: null },
+    { id: 'c', name: 'Fixer', seconds: 30, agitation: null },
   ],
 };
 const START = 1_000_000;
@@ -54,6 +54,46 @@ describe('positionAt', () => {
 
   it('stays at the start when the clock is set back', () => {
     expect(where(running, at(-3600))).toBe('running step 0, 0 of 60 s');
+  });
+});
+
+describe('inside an agitation pattern', () => {
+  /** Agitate to 20, rest to 45, agitate to 50, rest to the end at 60. */
+  const agitation = { initialSeconds: 20, restSeconds: 25, agitateSeconds: 5 };
+  const steps = film.steps.map((step) => (step.name === 'Developer' ? { ...step, agitation } : step));
+  const agitated: Run = { ...running, profile: { ...film, steps } };
+  const doing = (run: Run | null, now: number) => {
+    const position = run && positionAt(run, now);
+    if (!position || position.phase === 'done' || !position.interval) return 'nothing';
+    return `${position.phase} ${position.interval.kind}, ${position.interval.remaining / 1000} s left`;
+  };
+
+  it.each([
+    [0, 'running agitate, 20 s left'],
+    [19.5, 'running agitate, 0.5 s left'],
+    [20, 'running rest, 25 s left'],
+    [45, 'running agitate, 5 s left'],
+    [50, 'running rest, 10 s left'],
+    [60, 'nothing'],
+    [85, 'nothing'],
+  ])('at %d s', (seconds, expected) => {
+    expect(doing(agitated, at(seconds))).toBe(expected);
+  });
+
+  it.each([
+    ['agitating', 47, 'agitate, 3 s left'],
+    ['resting', 30, 'rest, 15 s left'],
+  ])('pause and resume while %s keep the place', (_, seconds, expected) => {
+    const paused = act(agitated, 'pause', at(seconds));
+    expect(doing(paused, at(900))).toBe(`paused ${expected}`);
+    expect(doing(act(paused, 'resume', at(900)), at(900))).toBe(`running ${expected}`);
+  });
+
+  it('restart step, start over and skip land at the right place in the pattern', () => {
+    expect(doing(act(agitated, 'restart-step', at(47)), at(47))).toBe('running agitate, 20 s left');
+    expect(doing(act(agitated, 'restart-step', at(65)), at(65))).toBe('running agitate, 20 s left');
+    expect(doing(act(agitated, 'start-over', at(130)), at(130))).toBe('running agitate, 20 s left');
+    expect(doing(act(agitated, 'skip', at(47)), at(47))).toBe('nothing');
   });
 });
 

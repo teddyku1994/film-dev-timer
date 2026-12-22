@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Dialog } from './Dialog';
 
 interface Props {
   title: string;
@@ -10,14 +10,8 @@ interface Props {
 }
 
 export function ConfirmDialog({ title, body, confirm, cancel, onConfirm, onCancel }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
-
   return (
-    <dialog ref={dialog} aria-labelledby="dialog-title" onClose={onCancel}>
-      <h2 id="dialog-title">{title}</h2>
+    <Dialog title={title} onClose={onCancel}>
       <p>{body}</p>
       <div className="dialog-actions">
         <button className="button" onClick={onCancel}>
@@ -27,6 +21,6 @@ export function ConfirmDialog({ title, body, confirm, cancel, onConfirm, onCance
           {confirm}
         </button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

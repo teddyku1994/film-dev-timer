@@ -1,8 +1,8 @@
 import { createPlayer, type SoundStatus } from './audio/player';
-import { cuesFor } from './audio/cues';
+import { cuesFor, type CueKind } from './audio/cues';
 import { filmLabel, type Profile } from './domain/profile';
-import { positionAt, reduce, settle, type Run, type RunAction } from './domain/run';
-import { entryTitle, timelineOf, totalSeconds } from './domain/timeline';
+import { positionAt, positionTitle, reduce, settle, type Run, type RunAction } from './domain/run';
+import { timelineOf, totalSeconds } from './domain/timeline';
 
 interface SessionState {
   run: Run | null;
@@ -10,9 +10,6 @@ interface SessionState {
 }
 
 export type Session = ReturnType<typeof createSession>;
-
-/** A tiny run that uses every sound. */
-const SOUND_TEST = cuesFor(timelineOf({ gapSeconds: 5, steps: [{ seconds: 6 }, { seconds: 2 }] }));
 
 const soundsOf = (profile: Profile) => cuesFor(timelineOf(profile));
 
@@ -59,7 +56,7 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
       return;
     }
     const position = positionAt(run, Date.now());
-    const title = position.phase === 'done' ? 'Finished' : entryTitle(run.profile, position.entry);
+    const title = position.phase === 'done' ? 'Finished' : positionTitle(run.profile, position);
     const artist = filmLabel(run.profile);
     // While the sound is off, "paused" makes the earphone button send play, which brings it back.
     const playbackState = position.phase === 'running' && sound === 'on' ? 'playing' : 'paused';
@@ -97,7 +94,9 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
     },
     dispatch,
     restoreSound,
-    testSounds: () => player.play(SOUND_TEST, Date.now()),
+    /** Plays sounds a second apart. The short lead gives Bluetooth earphones time to wake up. */
+    testSounds: (kinds: CueKind[]) =>
+      player.play(kinds.map((kind, index) => ({ kind, at: index + 0.3 })), Date.now()),
     endSoundTest() {
       if (!state.run) player.stop();
     },

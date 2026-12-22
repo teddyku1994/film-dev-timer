@@ -39,7 +39,7 @@ function motionOf({ phase, entry, elapsed }: Props['position']) {
 export function RunScreen({ session, profile, position, soundOff, onBack }: Props) {
   const [asking, setAsking] = useState<'stop' | 'start-over' | null>(null);
   const lastTap = useRef(Date.now());
-  const { entry } = position;
+  const { entry, interval } = position;
   const paused = position.phase === 'paused';
   const pouring = entry.kind === 'gap';
 
@@ -56,7 +56,12 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
       className="tank"
       style={{ '--liquid': liquidOf(pouring ? entry.next : entry.step) } as CSSProperties}
     >
-      <div className={`liquid liquid-${motionOf(position)}`} style={{ transform: `scaleY(${levelOf(position)})` }} />
+      <div
+        className={`liquid liquid-${motionOf(position)}`}
+        style={{ transform: `translateY(${(1 - levelOf(position)) * 100}%)` }}
+      >
+        {interval?.kind === 'agitate' && <div className="waves" />}
+      </div>
       {pouring && <div className="stream" />}
       <header className="tank-head">
         <button className="button button-quiet" onClick={onBack}>
@@ -85,9 +90,15 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
             <span>Pour in {stepLabel(profile, entry.next)}</span>
           </h1>
         ) : (
-          <h1>{stepLabel(profile, entry.step)}</h1>
+          <h1 className={interval && 'agitated'}>{stepLabel(profile, entry.step)}</h1>
         )}
         <BigTime seconds={Math.ceil(position.remaining / 1000)} />
+        {interval && (
+          <p className={`instruction instruction-${interval.kind}`}>
+            <span role="status">{interval.kind === 'agitate' ? 'Agitate' : 'Rest'}</span>
+            <span className="instruction-time">{formatTime(Math.ceil(interval.remaining / 1000))}</span>
+          </p>
+        )}
         <p className="tank-line numerals">{nextLine(profile, pouring ? entry.next : entry.step + 1)}</p>
       </div>
 

@@ -1,4 +1,6 @@
-import { exampleProfile, GAP_RANGE, isWithin, STEP_RANGE, type Profile, type Step } from './domain/profile';
+import { agitationRanges, type Agitation } from './domain/agitation';
+import { exampleProfile } from './domain/presets';
+import { GAP_RANGE, isWithin, STEP_RANGE, type Profile, type Step } from './domain/profile';
 import type { Run } from './domain/run';
 
 const PROFILES_KEY = 'film-timer.profiles';
@@ -11,11 +13,18 @@ export type Notice = 'films-unreadable' | 'run-unreadable' | 'not-saving';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
+function isAgitation(value: unknown): value is Agitation {
+  if (!isRecord(value)) return false;
+  const ranges = Object.entries(agitationRanges(value as unknown as Agitation));
+  return ranges.every(([key, range]) => isWithin(range, value[key]));
+}
+
 const isStep = (value: unknown): value is Step =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
-  isWithin(STEP_RANGE, value.seconds);
+  isWithin(STEP_RANGE, value.seconds) &&
+  (value.agitation === null || isAgitation(value.agitation));
 
 const isProfile = (value: unknown): value is Profile =>
   isRecord(value) &&

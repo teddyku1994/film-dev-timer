@@ -1,8 +1,11 @@
+import type { Agitation } from './agitation';
+
 export interface Step {
   id: string;
   name: string;
   /** Whole seconds, within STEP_RANGE. */
   seconds: number;
+  agitation: Agitation | null;
 }
 
 export interface Profile {
@@ -42,17 +45,3 @@ export function secondsFromDigits(text: string): number {
   const digits = Number(text.replace(/\D/g, ''));
   return Math.floor(digits / 100) * 60 + (digits % 100);
 }
-
-export const EXAMPLE_ID = 'example';
-
-export const exampleProfile: Profile = {
-  id: EXAMPLE_ID,
-  name: 'Ilford HP5 Plus (example)',
-  gapSeconds: DEFAULT_GAP_SECONDS,
-  steps: [
-    { id: 'developer', name: 'Developer', seconds: 450 },
-    { id: 'stop-bath', name: 'Stop bath', seconds: 10 },
-    { id: 'fixer', name: 'Fixer', seconds: 300 },
-    { id: 'wash', name: 'Wash', seconds: 600 },
-  ],
-};
