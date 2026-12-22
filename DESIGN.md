@@ -341,7 +341,7 @@ A label and a value on one line, like a form filled in by hand.
 - **Choice** (`stop-picker.tsx`): Pills in Secondary, 48px high, that wrap. The chosen one is Foreground with Background text. Only for push and pull on a film.
 - **Stops to add**: Pills in Secondary in the Push and pull sheet, 48px high and four to a line. A row shows 1 to 3 and More, which shows the rest up to 9. The times for each one added are below, under a 1px line and a heading with Remove beside it. Each time has the name of its step.
 - **Error:** The outline turns dashed and a centred line below gives the allowed range, such as "Use 0:00 to 10:00". No colour changes.
-- **Switch** (`switch-field.tsx`): 56px by 34px. Off is Background with a Control Border outline, on is Primary with a dark knob.
+- **Switch** (`switch-field.tsx`): 56px by 34px. Off is Background with a Control Border outline, on is Primary with a dark knob. The knob is 22px, and 10% larger when dark, so that both look the same size.
 
 ### Live bar
 

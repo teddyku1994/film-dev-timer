@@ -11,6 +11,7 @@ export const Switch = ({ className, ...props }: ComponentProps<typeof SwitchPrim
     )}
     {...props}
   >
-    <SwitchThumb className="absolute top-1 left-1 block size-5.5 rounded-full bg-foreground transition-transform duration-180 ease-slide data-checked:translate-x-5.5 data-checked:bg-primary-foreground" />
+    {/* Dark on white looks smaller than light on black, so the knob grows a little to look the same size. */}
+    <SwitchThumb className="absolute top-1 left-1 block size-5.5 rounded-full bg-foreground transition-transform duration-180 ease-slide data-checked:translate-x-5.5 data-checked:scale-110 data-checked:bg-primary-foreground" />
   </SwitchPrimitive>
 );
