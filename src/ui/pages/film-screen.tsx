@@ -6,7 +6,10 @@ import { developedAt, stopsLabel, stopsOf } from '@/domain/pushPull';
 import { pourOutOf, totalSeconds } from '@/domain/timeline';
 import { prefersLessMotion } from '@/lib/motion';
 import type { Session } from '@/session';
+import { Button } from '@/ui/atoms/button';
 import { Icon } from '@/ui/atoms/icon';
+import { Note } from '@/ui/atoms/note';
+import { StopPicker } from '@/ui/molecules/stop-picker';
 import { AddStepsSheet } from '@/ui/organisms/add-steps-sheet';
 import { ConfirmSheet } from '@/ui/organisms/confirm-sheet';
 import { DetailsSheet } from '@/ui/organisms/details-sheet';
@@ -16,6 +19,7 @@ import { SoundsSheet } from '@/ui/organisms/sounds-sheet';
 import { StepList } from '@/ui/organisms/step-list';
 import { StepSheet } from '@/ui/organisms/step-sheet';
 import { timesNote } from '@/ui/pages/film-list';
+import { Dock, Screen, ScreenTitle, TopBar } from '@/ui/templates/screen';
 
 type OpenSheet =
   | { kind: 'details'; isNew: boolean }
@@ -69,44 +73,40 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
   const editing = sheet?.kind === 'step' ? steps.findIndex((step) => step.id === sheet.id) : -1;
 
   return (
-    <main className="screen">
-      <header className="top-bar">
-        <button className="icon-button" aria-label="Back to films" onClick={onBack}>
+    <Screen>
+      <TopBar>
+        <Button variant="ghost" size="icon" aria-label="Back to films" onClick={onBack}>
           <Icon name="back" />
-        </button>
-        <div className="top-bar-actions">
+        </Button>
+        <div className="flex">
           {!isEmpty && (
-            <button className="text-button" onClick={() => setSheet({ kind: 'pushPull' })}>
+            <Button variant="ghost" size="compact" onClick={() => setSheet({ kind: 'pushPull' })}>
               Push / pull
-            </button>
+            </Button>
           )}
-          <button className="text-button" onClick={() => setSheet({ kind: 'details', isNew: false })}>
+          <Button variant="ghost" size="compact" onClick={() => setSheet({ kind: 'details', isNew: false })}>
             Edit details
-          </button>
+          </Button>
         </div>
-      </header>
-      <h1>{filmLabel(profile)}</h1>
+      </TopBar>
+      <ScreenTitle>{filmLabel(profile)}</ScreenTitle>
       {!isEmpty && (
-        <p className="film-total">
+        <p className="px-1 pt-1.5">
           {formatTime(totalSeconds(film))} in total{profile.gapSeconds > 0 && ' with pouring'}
         </p>
       )}
-      {profile.notes?.trim() && <p className="film-notes">{profile.notes.trim()}</p>}
-
-      {choices.length > 1 && (
-        <fieldset className="stops">
-          <legend className="visually-hidden">Push or pull</legend>
-          {choices.map((choice) => (
-            <label key={choice}>
-              <input type="radio" name="stops" checked={choice === stops} onChange={() => setChosenStops(choice)} />
-              {stopsLabel(choice)}
-            </label>
-          ))}
-        </fieldset>
+      {profile.notes?.trim() && (
+        <p className="max-w-[60ch] px-1 pt-2.5 wrap-anywhere whitespace-pre-line text-muted-foreground">
+          {profile.notes.trim()}
+        </p>
       )}
 
+      {choices.length > 1 && <StopPicker choices={choices} stops={stops} onChange={setChosenStops} />}
+
       {isEmpty ? (
-        <p className="empty">Add the steps this film goes through, starting with the first one you time.</p>
+        <p className="max-w-[32ch] px-1 pt-4 pb-6 text-heading text-muted-foreground">
+          Add the steps this film goes through, starting with the first one you time.
+        </p>
       ) : (
         <>
           <StepList
@@ -115,42 +115,50 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
             onOpen={(id) => setSheet({ kind: 'step', id, isNew: false })}
             onChange={(next) => setSteps(next.map(({ id }) => steps.find((step) => step.id === id)!))}
           />
-          {isReordering && <p className="note reorder-note">Drag the handles to move steps.</p>}
+          {isReordering && <Note className="mt-2">Drag the handles to move steps.</Note>}
         </>
       )}
 
-      <div className="step-actions">
+      <div className="-mx-2 flex justify-between gap-2.5">
         {!isReordering && (
-          <button className={isEmpty ? 'button button-main' : 'text-button'} onClick={() => setSheet({ kind: 'add' })}>
+          <Button
+            variant={isEmpty ? 'primary' : 'ghost'}
+            size={isEmpty ? 'lg' : 'compact'}
+            onClick={() => setSheet({ kind: 'add' })}
+          >
             <Icon name="plus" />
             Add steps
-          </button>
+          </Button>
         )}
         {steps.length > 1 && (
-          <button className="text-button" onClick={() => setIsReordering(!isReordering)}>
+          <Button variant="ghost" size="compact" onClick={() => setIsReordering(!isReordering)}>
             <Icon name={isReordering ? 'check' : 'order'} />
             {isReordering ? 'Done moving' : 'Reorder'}
-          </button>
+          </Button>
         )}
       </div>
 
       {steps.length > 1 && (
         <PourSettings profile={profile} onChange={(change) => onChange({ ...profile, ...change })} />
       )}
-      {!isEmpty && <p className="note">{timesNote(profile.id === EXAMPLE_ID)}</p>}
+      {!isEmpty && <Note>{timesNote(profile.id === EXAMPLE_ID)}</Note>}
 
       {!isEmpty && (
-        <div className="dock dock-start">
+        <Dock className="flex-row">
           {!isRunning && (
-            <button className="button sounds-button" onClick={() => setSheet({ kind: 'sounds' })}>
+            <Button
+              variant="plain"
+              className="min-h-16 basis-33 px-2 text-start"
+              onClick={() => setSheet({ kind: 'sounds' })}
+            >
               <Icon name="sound" />
               Test sounds
-            </button>
+            </Button>
           )}
-          <button className="button button-main" onClick={() => onStart(film)}>
+          <Button variant="primary" size="lg" className="flex-1" onClick={() => onStart(film)}>
             {stops === 0 ? 'Start' : `Start ${stopsLabel(stops).toLowerCase()}`}
-          </button>
-        </div>
+          </Button>
+        </Dock>
       )}
 
       {sheet?.kind === 'details' && (
@@ -198,6 +206,6 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
           onClose={close}
         />
       )}
-    </main>
+    </Screen>
   );
 }

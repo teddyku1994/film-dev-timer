@@ -6,6 +6,9 @@ import {
   type Profile,
   type SecondsRange,
 } from '@/domain/profile';
+import { Note } from '@/ui/atoms/note';
+import { SettingRow } from '@/ui/molecules/setting-row';
+import { SwitchField } from '@/ui/molecules/switch-field';
 import { TimeField } from '@/ui/molecules/time-field';
 
 interface SettingProps {
@@ -19,20 +22,12 @@ interface SettingProps {
 
 const Setting = ({ name, timeLabel, seconds, usual, range, onChange }: SettingProps) => (
   <>
-    <label className="switch">
-      <span>{name}</span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={seconds > 0}
-        onChange={(event) => onChange(event.target.checked ? usual : 0)}
-      />
-    </label>
+    <SwitchField label={name} checked={seconds > 0} onChange={(checked) => onChange(checked ? usual : 0)} />
     {seconds > 0 && (
-      <div className="time-row">
+      <SettingRow>
         <span aria-hidden="true">{timeLabel}</span>
         <TimeField label={timeLabel} seconds={seconds} range={{ ...range, min: 1 }} by={5} onChange={onChange} />
-      </div>
+      </SettingRow>
     )}
   </>
 );
@@ -54,7 +49,7 @@ interface Props {
 export function PourSettings({ profile, onChange }: Props) {
   const { gapSeconds, pourOutSeconds = 0 } = profile;
   return (
-    <div className="pour-settings">
+    <div className="-mx-gutter mt-1.5 mb-4 border-y px-row-inset pt-1.5 pb-3.5">
       <Setting
         name="Pour out before a step ends"
         timeLabel="Start early by"
@@ -71,7 +66,7 @@ export function PourSettings({ profile, onChange }: Props) {
         range={GAP_RANGE}
         onChange={(seconds) => onChange({ gapSeconds: seconds })}
       />
-      <p className="note">{explain(pourOutSeconds > 0, gapSeconds > 0)}</p>
+      <Note className="px-0 pt-1.5">{explain(pourOutSeconds > 0, gapSeconds > 0)}</Note>
     </div>
   );
 }
