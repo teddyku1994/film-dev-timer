@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { formatTime, secondsFromDigits } from './profile';
+import { chemistryLine, formatTime, NO_CHEMISTRY, secondsFromDigits } from './profile';
 
 it.each([
   ['730', 450],
@@ -18,4 +18,13 @@ it.each([
   [7200, '120:00'],
 ])('shows %i seconds as %s', (seconds, text) => {
   expect(formatTime(seconds)).toBe(text);
+});
+
+it.each([
+  [undefined, ''],
+  [NO_CHEMISTRY, ''],
+  [{ product: 'ID-11', dilution: '1+1', temperature: '20°C' }, 'ID-11, 1+1, 20°C'],
+  [{ product: ' Rodinal ', dilution: '  ', temperature: '20°C' }, 'Rodinal, 20°C'],
+])('puts chemistry %j on one line', (chemistry, line) => {
+  expect(chemistryLine({ chemistry })).toBe(line);
 });

@@ -1,6 +1,6 @@
 import { agitationRanges, type Agitation } from './domain/agitation';
 import { exampleProfile } from './domain/presets';
-import { GAP_RANGE, isWithin, STEP_RANGE, type Profile, type Step } from './domain/profile';
+import { GAP_RANGE, isWithin, STEP_RANGE, type Chemistry, type Profile, type Step } from './domain/profile';
 import type { Run } from './domain/run';
 
 const PROFILES_KEY = 'film-timer.profiles';
@@ -19,12 +19,19 @@ function isAgitation(value: unknown): value is Agitation {
   return ranges.every(([key, range]) => isWithin(range, value[key]));
 }
 
+const isChemistry = (value: unknown): value is Chemistry =>
+  isRecord(value) &&
+  typeof value.product === 'string' &&
+  typeof value.dilution === 'string' &&
+  typeof value.temperature === 'string';
+
 const isStep = (value: unknown): value is Step =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
   isWithin(STEP_RANGE, value.seconds) &&
-  (value.agitation === null || isAgitation(value.agitation));
+  (value.agitation === null || isAgitation(value.agitation)) &&
+  (value.chemistry === undefined || isChemistry(value.chemistry));
 
 const isProfile = (value: unknown): value is Profile =>
   isRecord(value) &&
@@ -32,7 +39,8 @@ const isProfile = (value: unknown): value is Profile =>
   typeof value.name === 'string' &&
   isWithin(GAP_RANGE, value.gapSeconds) &&
   Array.isArray(value.steps) &&
-  value.steps.every(isStep);
+  value.steps.every(isStep) &&
+  (value.notes === undefined || typeof value.notes === 'string');
 
 function isRun(value: unknown): value is Run {
   if (!isRecord(value) || !isProfile(value.profile) || value.profile.steps.length === 0) return false;

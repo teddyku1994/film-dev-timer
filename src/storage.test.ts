@@ -41,11 +41,26 @@ it('restores what it saved', () => {
   expect(loadRun(store, 1)).toEqual({ run: null });
 });
 
+it('restores chemistry and notes', () => {
+  const noted: Profile = {
+    ...film,
+    notes: 'Pushed one stop',
+    steps: [{ ...film.steps[0], chemistry: { product: 'ID-11', dilution: '1+1', temperature: '20°C' } }],
+  };
+  const run = { profile: noted, kind: 'paused' as const, elapsed: 5 };
+  saveProfiles(store, [noted]);
+  saveRun(store, run);
+  expect(loadProfiles(store, 1)).toEqual({ profiles: [noted] });
+  expect(loadRun(store, 1)).toEqual({ run });
+});
+
 it('keeps the readable films, backs up the raw data and says so once', () => {
   const raw = JSON.stringify([
     film,
     { ...film, steps: [{ ...film.steps[0], seconds: 0 }] },
     { ...film, gapSeconds: 601 },
+    { ...film, notes: 5 },
+    { ...film, steps: [{ ...film.steps[0], chemistry: { product: 'ID-11' } }] },
     { ...film, steps: [{ ...film.steps[0], agitation: { initialSeconds: 0, restSeconds: 25, agitateSeconds: 0 } }] },
     { ...film, steps: [{ ...film.steps[0], agitation: { initialSeconds: 60, restSeconds: 0, agitateSeconds: 5 } }] },
   ]);

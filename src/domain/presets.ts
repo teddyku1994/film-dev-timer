@@ -24,7 +24,13 @@ export const exampleProfile: Profile = {
   name: 'Ilford HP5 Plus (example)',
   gapSeconds: DEFAULT_GAP_SECONDS,
   steps: [
-    { id: 'developer', name: 'Developer', seconds: 450, agitation: USUAL_AGITATION },
+    {
+      id: 'developer',
+      name: 'Developer',
+      seconds: 450,
+      agitation: USUAL_AGITATION,
+      chemistry: { product: 'ID-11', dilution: 'stock', temperature: '20°C' },
+    },
     { id: 'stop-bath', name: 'Stop bath', seconds: 10, agitation: null },
     { id: 'fixer', name: 'Fixer', seconds: 300, agitation: USUAL_AGITATION },
     { id: 'wash', name: 'Wash', seconds: 600, agitation: null },

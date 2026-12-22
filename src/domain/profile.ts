@@ -1,11 +1,20 @@
 import type { Agitation } from './agitation';
 
+/** What to mix for a step, in the user's own words. Empty text means not noted. */
+export interface Chemistry {
+  product: string;
+  dilution: string;
+  temperature: string;
+}
+
 export interface Step {
   id: string;
   name: string;
   /** Whole seconds, within STEP_RANGE. */
   seconds: number;
   agitation: Agitation | null;
+  /** Missing in films saved before chemistry could be noted. */
+  chemistry?: Chemistry;
 }
 
 export interface Profile {
@@ -14,6 +23,8 @@ export interface Profile {
   /** Time to pour between two steps, in whole seconds within GAP_RANGE. */
   gapSeconds: number;
   steps: Step[];
+  /** Missing in films saved before notes existed. */
+  notes?: string;
 }
 
 export interface SecondsRange {
@@ -34,6 +45,17 @@ export const filmLabel = (profile: Profile) => profile.name.trim() || 'Untitled 
 
 export const stepLabel = (profile: Profile, index: number) =>
   profile.steps[index].name.trim() || `Step ${index + 1}`;
+
+export const NO_CHEMISTRY: Chemistry = { product: '', dilution: '', temperature: '' };
+
+/** For example "ID-11, stock, 20°C", or empty when nothing is noted. */
+export const chemistryLine = ({ chemistry }: Pick<Step, 'chemistry'>) =>
+  chemistry
+    ? [chemistry.product, chemistry.dilution, chemistry.temperature]
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .join(', ')
+    : '';
 
 export const stepCount = (steps: Step[]) => (steps.length === 1 ? '1 step' : `${steps.length} steps`);
 
