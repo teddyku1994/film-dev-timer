@@ -152,6 +152,7 @@ describe('agitation sounds', () => {
     expect(shape(agitated(30, 1, 15, 2)).slice(0, 3)).toEqual(['next@0', 'agitate-stop@1', 'agitate-start@16']);
   });
 
+  // oxlint-disable-next-line vitest/expect-expect -- it does not look inside the if
   it('never overlap any other sound', () => {
     for (const seconds of [1, 2, 3, 5, 11, 12, 29, 61, 95]) {
       for (const initial of [0, 1, 2, 3, 10, 60]) {
