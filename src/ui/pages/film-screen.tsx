@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { EXAMPLE_ID } from '@/domain/presets';
-import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step } from '@/domain/profile';
+import { filmLabel, formatTime, newId, stepLabel, type Profile, type Step, timesNote } from '@/domain/profile';
 import { developedAt, stopsLabel, stopsOf } from '@/domain/pushPull';
 import { pourOutOf, totalSeconds } from '@/domain/timeline';
 import { prefersLessMotion } from '@/lib/motion';
 import type { Session } from '@/session';
 import { Button } from '@/ui/atoms/button';
+import { EmptyMessage } from '@/ui/atoms/empty-message';
 import { Icon } from '@/ui/atoms/icon';
 import { Note } from '@/ui/atoms/note';
 import { StopPicker } from '@/ui/molecules/stop-picker';
@@ -18,7 +19,6 @@ import { PushPullSheet } from '@/ui/organisms/push-pull-sheet';
 import { SoundsSheet } from '@/ui/organisms/sounds-sheet';
 import { StepList } from '@/ui/organisms/step-list';
 import { StepSheet } from '@/ui/organisms/step-sheet';
-import { timesNote } from '@/ui/pages/film-list';
 import { Dock, Screen, ScreenTitle, TopBar } from '@/ui/templates/screen';
 
 type OpenSheet =
@@ -104,9 +104,7 @@ export function FilmScreen({ session, profile, isRunning, onChange, onDelete, on
       {choices.length > 1 && <StopPicker choices={choices} stops={stops} onChange={setChosenStops} />}
 
       {isEmpty ? (
-        <p className="max-w-[32ch] px-1 pt-4 pb-6 text-heading text-muted-foreground">
-          Add the steps this film goes through, starting with the first one you time.
-        </p>
+        <EmptyMessage>Add the steps this film goes through, starting with the first one you time.</EmptyMessage>
       ) : (
         <>
           <StepList
