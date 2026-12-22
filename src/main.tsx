@@ -1,6 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/sofia-sans/index.css';
 import '@fontsource-variable/sofia-sans-extra-condensed/index.css';
 import './styles.css';
 import { createSession } from './session';

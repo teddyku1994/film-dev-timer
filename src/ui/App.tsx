@@ -2,11 +2,10 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { DEFAULT_GAP_SECONDS, filmLabel, newId, type Profile } from '../domain/profile';
 import type { Session } from '../session';
 import type { Notice } from '../storage';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmSheet } from './ConfirmSheet';
 import { DoneScreen } from './DoneScreen';
-import { FilmEditor } from './FilmEditor';
 import { FilmList } from './FilmList';
-import { ReadyScreen } from './ReadyScreen';
+import { FilmScreen } from './FilmScreen';
 import { RunScreen } from './RunScreen';
 import { usePosition } from './usePosition';
 import { useRoute } from './useRoute';
@@ -31,16 +30,17 @@ interface Props {
 export function App({ session, savedProfiles, saveProfiles, notices, onDismissNotice }: Props) {
   const { run, sound } = useSyncExternalStore(session.subscribe, session.getState);
   const position = usePosition(run);
-  const { route, openRun, openReady, openEditor, readyToRun, back } = useRoute();
+  const { route, openRun, openFilm, filmToRun, back } = useRoute();
   const [profiles, setProfiles] = useState(savedProfiles);
   const [replacing, setReplacing] = useState<Profile | null>(null);
+  const [isStopping, setIsStopping] = useState(false);
   const live = run && position && { run, position };
   const running = position?.phase === 'running';
 
   useWakeLock(running);
 
   useEffect(() => {
-    const isBlank = (profile: Profile) => !profile.name.trim() && profile.steps.length === 0;
+    const isBlank = (profile: Profile) => !profile.name.trim() && !profile.notes?.trim() && profile.steps.length === 0;
     if (route.screen === 'films' && profiles.some(isBlank)) {
       update(profiles.filter((profile) => !isBlank(profile)));
     }
@@ -51,13 +51,14 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
     saveProfiles(next);
   }
 
-  function develop(profile: Profile) {
+  /** Must run inside the tap, or the phone may refuse the sound. */
+  function start(profile: Profile) {
     setReplacing(null);
-    if (run) session.dispatch({ type: 'stop' });
-    openReady(profile.id);
+    session.dispatch({ type: 'start', profile });
+    filmToRun();
   }
 
-  if (live && (route.screen === 'run' || route.screen === 'ready')) {
+  if (live && route.screen === 'run') {
     const { profile } = live.run;
     return live.position.phase === 'done' ? (
       <DoneScreen session={session} profile={profile} onBack={back} />
@@ -73,20 +74,33 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
   }
 
   const chosen = 'id' in route && profiles.find((profile) => profile.id === route.id);
-  if (chosen && route.screen === 'ready' && chosen.steps.length > 0) {
-    return <ReadyScreen session={session} profile={chosen} onStart={readyToRun} onBack={back} />;
-  }
-  if (chosen && route.screen === 'edit') {
+  if (chosen) {
     return (
-      <FilmEditor
-        profile={chosen}
-        onChange={(changed) => update(profiles.map((profile) => (profile.id === changed.id ? changed : profile)))}
-        onDelete={() => {
-          update(profiles.filter((profile) => profile.id !== chosen.id));
-          back();
-        }}
-        onBack={back}
-      />
+      <>
+        <FilmScreen
+          key={chosen.id}
+          session={session}
+          profile={chosen}
+          isRunning={running}
+          onChange={(changed) => update(profiles.map((profile) => (profile.id === changed.id ? changed : profile)))}
+          onDelete={() => {
+            update(profiles.filter((profile) => profile.id !== chosen.id));
+            back();
+          }}
+          onStart={() => (live && live.position.phase !== 'done' ? setReplacing(chosen) : start(chosen))}
+          onBack={back}
+        />
+        {replacing && live && (
+          <ConfirmSheet
+            title={`Stop ${filmLabel(live.run.profile)}?`}
+            body={`Its timer is still going. Starting ${filmLabel(replacing)} ends it.`}
+            confirm={`Start ${filmLabel(replacing)}`}
+            cancel="Keep the current timer"
+            onConfirm={() => start(replacing)}
+            onCancel={() => setReplacing(null)}
+          />
+        )}
+      </>
     );
   }
 
@@ -95,7 +109,7 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
       {notices.map((notice) => (
         <div className="notice" role="alert" key={notice}>
           <p>{NOTICES[notice]}</p>
-          <button className="button" onClick={() => onDismissNotice(notice)}>
+          <button className="button button-ink" onClick={() => onDismissNotice(notice)}>
             OK
           </button>
         </div>
@@ -103,23 +117,26 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
       <FilmList
         profiles={profiles}
         live={live}
-        onDevelop={(profile) => (live && live.position.phase !== 'done' ? setReplacing(profile) : develop(profile))}
-        onEdit={openEditor}
+        onOpen={openFilm}
         onCreate={() => {
           const profile: Profile = { id: newId(), name: '', gapSeconds: DEFAULT_GAP_SECONDS, steps: [] };
           update([...profiles, profile]);
-          openEditor(profile.id);
+          openFilm(profile.id);
         }}
         onOpenRun={openRun}
+        onStop={() => setIsStopping(true)}
       />
-      {replacing && live && (
-        <ConfirmDialog
+      {isStopping && live && live.position.phase !== 'done' && (
+        <ConfirmSheet
           title={`Stop ${filmLabel(live.run.profile)}?`}
-          body={`Its timer is still going. Opening ${filmLabel(replacing)} ends it.`}
-          confirm="Stop it"
+          body="The timer keeps going until you choose. An ended run cannot be picked up again."
+          confirm="Stop the timer"
           cancel="Keep going"
-          onConfirm={() => develop(replacing)}
-          onCancel={() => setReplacing(null)}
+          onConfirm={() => {
+            setIsStopping(false);
+            session.dispatch({ type: 'stop' });
+          }}
+          onCancel={() => setIsStopping(false)}
         />
       )}
     </>

@@ -2,13 +2,12 @@
 
 A phone timer for developing film. Each film has its own steps, and each step has its own time and, if you want, its own agitation pattern. Between steps there is time to pour, which you set per film. After Start the whole film runs by itself, so you can leave the phone out of sight and work by ear:
 
-- three rising notes when a step starts
+- three rising notes when it is time for the next thing: a pour or a step begins
 - a fast rattle when it is time to agitate, and three soft sinking notes when it is time to stop
-- one beep a second for the last 10 seconds of a step, with double high beeps for the last 3
-- a falling pair of notes, played twice, when it is time to pour, and soft low notes for the last 3 seconds of pouring
+- one beep a second when time is almost over: the last 10 seconds of a step and the last 3 of a pour
 - three short notes and a long chord when the film is finished
 
-"Test sounds" on the start screen plays each one by itself.
+Tap a film to see it in full: what to mix, every step and the total time. "Start" and "Test sounds" are at the bottom. Tap a step to change its time, agitation or chemistry (product, dilution and temperature). Swipe it left to delete it, or use "Delete step" after tapping it. The chemistry then shows on the film, while you pour that step in, and while it runs. "Edit details" holds the film's name and a free note.
 
 It installs to the home screen and works offline. Films and the current run are saved on the phone only.
 

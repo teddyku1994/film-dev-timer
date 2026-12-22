@@ -56,9 +56,9 @@ it('does not clip and does not click', () => {
 });
 
 it('puts a cue that crosses two blocks of ten seconds in both, without a break', async () => {
-  const alone = new Int16Array(await renderWav([{ kind: 'pour', at: 5 }]).arrayBuffer(), 44);
-  const across = new Int16Array(await renderWav([{ kind: 'pour', at: 9.5 }]).arrayBuffer(), 44);
-  const length = cueEnd({ kind: 'pour', at: 0 }) * SAMPLE_RATE;
+  const alone = new Int16Array(await renderWav([{ kind: 'next', at: 5 }]).arrayBuffer(), 44);
+  const across = new Int16Array(await renderWav([{ kind: 'next', at: 9.5 }]).arrayBuffer(), 44);
+  const length = cueEnd({ kind: 'next', at: 0 }) * SAMPLE_RATE;
   let largest = 0;
   for (let index = 0; index < length; index++) {
     largest = Math.max(largest, Math.abs(alone[5 * SAMPLE_RATE + index] - across[9.5 * SAMPLE_RATE + index]));

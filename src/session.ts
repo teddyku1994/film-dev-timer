@@ -94,11 +94,11 @@ export function createSession(saved: Run | null, save: (run: Run | null) => void
     },
     dispatch,
     restoreSound,
-    /** Plays sounds a second apart. The short lead gives Bluetooth earphones time to wake up. */
+    /** Not for use during a run, whose sounds it replaces. Plays sounds a second apart. The short lead gives Bluetooth earphones time to wake up. */
     testSounds: (kinds: CueKind[]) =>
       player.play(kinds.map((kind, index) => ({ kind, at: index + 0.3 })), Date.now()),
     endSoundTest() {
-      if (!state.run) player.stop();
+      if (!state.run || positionAt(state.run, Date.now()).phase !== 'running') player.stop();
     },
   };
 }

@@ -10,10 +10,11 @@ import {
   type Modifier,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { stepLabel, type Profile, type Step } from '../domain/profile';
 import { prefersLessMotion } from './motion';
-import { LiftedStep, StepRow } from './StepRow';
+import { LiftedStep, MovableStep } from './StepRow';
+import { SwipeStep } from './SwipeStep';
 
 const upAndDownOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
@@ -22,11 +23,55 @@ const INSTRUCTIONS =
 
 interface Props {
   profile: Profile;
-  addedId: string | null;
+  isReordering: boolean;
+  onOpen: (id: string) => void;
   onChange: (steps: Step[]) => void;
 }
 
-export function StepList({ profile, addedId, onChange }: Props) {
+/** A tap opens a step and a swipe deletes it, unless the steps are being moved. */
+export const StepList = ({ profile, isReordering, onOpen, onChange }: Props) =>
+  isReordering ? (
+    <MovableSteps profile={profile} onChange={onChange} />
+  ) : (
+    <SwipeableSteps profile={profile} onOpen={onOpen} onChange={onChange} />
+  );
+
+function SwipeableSteps({ profile, onOpen, onChange }: Omit<Props, 'isReordering'>) {
+  const { steps } = profile;
+  const list = useRef<HTMLOListElement>(null);
+  const [revealedId, setRevealedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (revealedId === null) return;
+    const coverUp = (event: PointerEvent) => {
+      if (!list.current?.contains(event.target as Node)) setRevealedId(null);
+    };
+    document.addEventListener('pointerdown', coverUp);
+    return () => document.removeEventListener('pointerdown', coverUp);
+  }, [revealedId]);
+
+  return (
+    <ol className="steps" ref={list}>
+      {steps.map((step, index) => (
+        <SwipeStep
+          key={step.id}
+          step={step}
+          label={stepLabel(profile, index)}
+          isRevealed={revealedId === step.id}
+          onReveal={(isRevealed) => setRevealedId(isRevealed ? step.id : null)}
+          // While a Delete button is showing, a tap on any step only puts it away.
+          onOpen={() => (revealedId === null ? onOpen(step.id) : setRevealedId(null))}
+          onDelete={() => {
+            setRevealedId(null);
+            onChange(steps.filter(({ id }) => id !== step.id));
+          }}
+        />
+      ))}
+    </ol>
+  );
+}
+
+function MovableSteps({ profile, onChange }: Pick<Props, 'profile' | 'onChange'>) {
   const { steps } = profile;
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const hasMoved = useRef(false);
@@ -72,22 +117,12 @@ export function StepList({ profile, addedId, onChange }: Props) {
       <SortableContext items={steps} strategy={verticalListSortingStrategy}>
         <ol className="steps">
           {steps.map((step, index) => (
-            <StepRow
-              key={step.id}
-              step={step}
-              index={index}
-              label={stepLabel(profile, index)}
-              focusName={step.id === addedId && step.name === ''}
-              onChange={(change) =>
-                onChange(steps.map((other) => (other.id === step.id ? { ...step, ...change } : other)))
-              }
-              onDelete={() => onChange(steps.toSpliced(index, 1))}
-            />
+            <MovableStep key={step.id} step={step} label={stepLabel(profile, index)} />
           ))}
         </ol>
       </SortableContext>
       <DragOverlay dropAnimation={prefersLessMotion() ? null : undefined}>
-        {lifted >= 0 && <LiftedStep step={steps[lifted]} index={lifted} label={stepLabel(profile, lifted)} />}
+        {lifted >= 0 && <LiftedStep step={steps[lifted]} label={stepLabel(profile, lifted)} />}
       </DragOverlay>
     </DndContext>
   );

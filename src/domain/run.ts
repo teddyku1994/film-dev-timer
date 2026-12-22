@@ -24,6 +24,9 @@ export type RunAction =
   | { type: 'start'; profile: Profile }
   | { type: 'pause' | 'resume' | 'skip' | 'restart-step' | 'start-over' | 'stop' };
 
+/** Rounded up, so a time shows zero only once it is over. */
+export const secondsLeft = ({ remaining }: { remaining: number }) => Math.ceil(remaining / 1000);
+
 export function positionAt(run: Run, now: number): Position {
   if (run.kind === 'done') return { phase: 'done' };
   const elapsed = run.kind === 'paused' ? run.elapsed : Math.max(0, now - run.startedAt);

@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { LIQUIDS } from './colours';
 
 const css = readFileSync('src/styles.css', 'utf8');
 const cssColour = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))![1];
@@ -12,6 +11,18 @@ function luminance(hex: string) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-it.each([cssColour('tank'), ...LIQUIDS])('keeps text readable on %s (WCAG AA)', (background) => {
-  expect((luminance(background) + 0.05) / (luminance(cssColour('ink')) + 0.05)).toBeGreaterThanOrEqual(4.5);
+const contrast = (one: string, other: string) => {
+  const [dark, light] = [luminance(one), luminance(other)].sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+it.each(['ground', 'raised', 'control', 'liquid', 'delete'])(
+  'keeps text readable on --%s (WCAG AA)',
+  (background) => expect(contrast(cssColour(background), cssColour('text'))).toBeGreaterThanOrEqual(4.5),
+);
+
+it('keeps soft text and the main action readable', () => {
+  expect(contrast(cssColour('text-soft'), cssColour('ground'))).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(cssColour('text-soft'), cssColour('raised'))).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(cssColour('on-safelight'), cssColour('safelight'))).toBeGreaterThanOrEqual(4.5);
 });

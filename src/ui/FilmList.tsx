@@ -1,17 +1,16 @@
-import type { CSSProperties } from 'react';
 import { EXAMPLE_ID } from '../domain/presets';
-import { filmLabel, formatTime, stepCount, type Profile } from '../domain/profile';
-import type { Position, Run } from '../domain/run';
-import { entryTitle, timelineOf, totalSeconds } from '../domain/timeline';
-import { liquidOf } from './colours';
+import { chemistryLine, filmLabel, formatTime, stepCount, type Profile } from '../domain/profile';
+import { secondsLeft, type Position, type Run } from '../domain/run';
+import { entryTitle, totalSeconds } from '../domain/timeline';
+import { Icon } from './Icon';
 
 interface Props {
   profiles: Profile[];
   live: { run: Run; position: Position } | null;
-  onDevelop: (profile: Profile) => void;
-  onEdit: (id: string) => void;
+  onOpen: (id: string) => void;
   onCreate: () => void;
   onOpenRun: () => void;
+  onStop: () => void;
 }
 
 export const timesNote = (hasExample: boolean) =>
@@ -19,84 +18,65 @@ export const timesNote = (hasExample: boolean) =>
 
 function liveSummary(run: Run, position: Position) {
   if (position.phase === 'done') return 'Finished';
-  const time = formatTime(Math.ceil(position.remaining / 1000));
+  const time = formatTime(secondsLeft(position));
   const title = entryTitle(run.profile, position.entry);
   return position.phase === 'paused' ? `${title}, paused at ${time}` : `${title}, ${time} left`;
 }
 
-function liveColour(position: Position) {
-  if (position.phase === 'done') return 'transparent';
-  const { entry } = position;
-  return liquidOf(entry.kind === 'step' ? entry.step : entry.next);
-}
+/** The chemistry of the first step that has any, which is normally the developer. */
+const mainChemistry = (profile: Profile) => profile.steps.map(chemistryLine).find(Boolean);
 
-export function FilmList({ profiles, live, onDevelop, onEdit, onCreate, onOpenRun }: Props) {
+export function FilmList({ profiles, live, onOpen, onCreate, onOpenRun, onStop }: Props) {
   return (
-    <main className="page">
-      <h1>Films</h1>
-
-      {live && (
-        <button
-          className="live"
-          style={{ '--liquid': liveColour(live.position) } as CSSProperties}
-          onClick={onOpenRun}
-        >
-          <span className="live-film">{filmLabel(live.run.profile)}</span>
-          <span className="live-step numerals">{liveSummary(live.run, live.position)}</span>
-          <span className="live-action">Go to the timer</span>
-        </button>
-      )}
+    <main className="screen">
+      <h1 className="list-title">Films</h1>
 
       {profiles.length === 0 ? (
         <p className="empty">Add a film, give each step its time, then start the timer when you pour.</p>
       ) : (
-        <ul className="films">
-          {profiles.map((profile) => (
-            <li key={profile.id}>
-              <h2>{filmLabel(profile)}</h2>
-              <div className="film-strip" aria-hidden="true">
-                {timelineOf(profile).map((entry) => (
-                  <span
-                    key={entry.begin}
-                    style={{
-                      flexGrow: entry.seconds,
-                      background: entry.kind === 'step' ? liquidOf(entry.step) : undefined,
-                    }}
-                  />
-                ))}
-              </div>
-              <div className="film-row">
-                {profile.steps.length === 0 ? (
-                  <p>No steps yet</p>
-                ) : (
-                  <p className="numerals">
-                    {formatTime(totalSeconds(profile))}, <span className="nowrap">{stepCount(profile.steps)}</span>
-                  </p>
-                )}
-                <button className="button" aria-label={`Edit ${filmLabel(profile)}`} onClick={() => onEdit(profile.id)}>
-                  Edit
+        <>
+          <ul className="films">
+            {profiles.map((profile) => (
+              <li key={profile.id}>
+                <button className="film" onClick={() => onOpen(profile.id)}>
+                  <span className="film-name">{filmLabel(profile)}</span>
+                  {profile.steps.length > 0 && (
+                    <span className="film-time">{formatTime(totalSeconds(profile))}</span>
+                  )}
+                  <span className="film-chemistry">{mainChemistry(profile)}</span>
+                  <span className="film-facts">
+                    {profile.steps.length > 0 ? stepCount(profile.steps) : 'No steps yet'}
+                  </span>
                 </button>
-                {profile.steps.length > 0 && (
-                  <button
-                    className="button button-ink"
-                    aria-label={`Develop ${filmLabel(profile)}`}
-                    onClick={() => onDevelop(profile)}
-                  >
-                    Develop
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+          <p className="note">{timesNote(profiles.some((profile) => profile.id === EXAMPLE_ID))}</p>
+        </>
       )}
 
-      <button className="button button-wide" onClick={onCreate}>
-        New film
-      </button>
-      {profiles.length > 0 && (
-        <p className="note">{timesNote(profiles.some((profile) => profile.id === EXAMPLE_ID))}</p>
-      )}
+      <div className="dock">
+        {live && (
+          <div className="live-row">
+            <button className="live" onClick={onOpenRun}>
+              <span className="live-text">
+                <span className="live-film">{filmLabel(live.run.profile)}</span>
+                <span className="live-step">{liveSummary(live.run, live.position)}</span>
+              </span>
+              <span className="live-action">Open</span>
+            </button>
+            {live.position.phase !== 'done' && (
+              <button className="round-button live-stop" aria-label="Stop the timer" onClick={onStop}>
+                <Icon name="stop" />
+              </button>
+            )}
+          </div>
+        )}
+        <button className="button new-film" onClick={onCreate}>
+          <Icon name="plus" />
+          New film
+        </button>
+      </div>
     </main>
   );
 }

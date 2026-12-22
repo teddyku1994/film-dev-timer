@@ -1,40 +1,62 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { prefersLessMotion } from './motion';
 
-type Route = { screen: 'films' | 'run' } | { screen: 'edit' | 'ready'; id: string };
+type Route = { screen: 'films' | 'run' } | { screen: 'film'; id: string };
 
 export const RUN_HASH = '#run';
 
 function parseHash(hash: string): Route {
   if (hash === RUN_HASH) return { screen: 'run' };
-  const film = /^#(edit|ready)\/(.+)$/.exec(hash);
-  return film ? { screen: film[1] === 'edit' ? 'edit' : 'ready', id: film[2] } : { screen: 'films' };
+  // Earlier versions had "edit" and "ready" screens for what is now one.
+  const film = /^#(?:film|edit|ready)\/([^/]+)$/.exec(hash);
+  return film ? { screen: 'film', id: film[1] } : { screen: 'films' };
 }
 
 /** Adds a history entry, so the phone's back button returns to the film list. */
 export const pushHash = (hash: string) => history.pushState({ fromApp: true }, '', hash);
 
+/** Slides between screens where the browser can. The change itself never waits for the slide. */
+function slide(direction: 'forward' | 'back', change: () => void) {
+  if (!document.startViewTransition || prefersLessMotion() || document.visibilityState !== 'visible') {
+    change();
+    return;
+  }
+  document.documentElement.dataset.slide = direction;
+  document.startViewTransition(() => flushSync(change));
+}
+
 /** Keeps the screen in the URL hash, so back buttons and reloads work. */
 export function useRoute() {
   const [route, setRoute] = useState(() => parseHash(location.hash));
 
+  function show(hash: string) {
+    setRoute(parseHash(hash));
+    scrollTo(0, 0);
+  }
+
   useEffect(() => {
-    const read = () => setRoute(parseHash(location.hash));
+    const read = (event: PopStateEvent) => {
+      const change = () => show(location.hash);
+      // After a swipe back, the phone has already moved the screens.
+      if (event.hasUAVisualTransition) change();
+      else slide('back', change);
+    };
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, []);
 
   function open(hash: string) {
     pushHash(hash);
-    setRoute(parseHash(hash));
+    slide('forward', () => show(hash));
   }
 
   return {
     route,
     openRun: () => open(RUN_HASH),
-    openReady: (id: string) => open(`#ready/${id}`),
-    openEditor: (id: string) => open(`#edit/${id}`),
-    /** The run takes the ready screen's place, so going back from it returns to the films. */
-    readyToRun() {
+    openFilm: (id: string) => open(`#film/${id}`),
+    /** The run takes the film screen's place, so going back from it returns to the films. */
+    filmToRun() {
       history.replaceState(history.state, '', RUN_HASH);
       setRoute({ screen: 'run' });
     },
@@ -44,7 +66,7 @@ export function useRoute() {
         return;
       }
       history.replaceState(null, '', location.pathname);
-      setRoute({ screen: 'films' });
+      slide('back', () => setRoute({ screen: 'films' }));
     },
   };
 }

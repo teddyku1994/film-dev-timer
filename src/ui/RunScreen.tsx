@@ -1,11 +1,12 @@
-import { useRef, useState, type CSSProperties } from 'react';
-import { formatTime, stepLabel, type Profile } from '../domain/profile';
-import type { Position, RunAction } from '../domain/run';
+import { useRef, useState } from 'react';
+import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '../domain/profile';
+import { secondsLeft, type Position, type RunAction } from '../domain/run';
 import { entryTitle } from '../domain/timeline';
 import type { Session } from '../session';
 import { BigTime } from './BigTime';
-import { ConfirmDialog } from './ConfirmDialog';
-import { liquidOf } from './colours';
+import { Icon } from './Icon';
+import { Liquid } from './Liquid';
+import { Sheet } from './Sheet';
 
 interface Props {
   session: Session;
@@ -17,7 +18,7 @@ interface Props {
 
 const ONE_TAP_MS = 500;
 
-export const nextLine = (profile: Profile, next: number) =>
+const nextLine = (profile: Profile, next: number) =>
   next < profile.steps.length
     ? `Next: ${stepLabel(profile, next)}, ${formatTime(profile.steps[next].seconds)}`
     : 'This is the last step';
@@ -37,11 +38,14 @@ function motionOf({ phase, entry, elapsed }: Props['position']) {
 }
 
 export function RunScreen({ session, profile, position, soundOff, onBack }: Props) {
-  const [asking, setAsking] = useState<'stop' | 'start-over' | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const lastTap = useRef(Date.now());
   const { entry, interval } = position;
   const paused = position.phase === 'paused';
   const pouring = entry.kind === 'gap';
+  const chemistry = chemistryLine(profile.steps[pouring ? entry.next : entry.step]);
+  const next = pouring ? entry.next : entry.step + 1;
+  const nextChemistry = next < profile.steps.length && chemistryLine(profile.steps[next]);
 
   /** Wet hands tap twice, and these controls appear under the button that starts a run. */
   const control = (type: Exclude<RunAction['type'], 'start'>) => () => {
@@ -52,37 +56,32 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
   };
 
   return (
-    <main
-      className="tank"
-      style={{ '--liquid': liquidOf(pouring ? entry.next : entry.step) } as CSSProperties}
-    >
-      <div
-        className={`liquid liquid-${motionOf(position)}`}
-        style={{ transform: `translateY(${(1 - levelOf(position)) * 100}%)` }}
-      >
-        {interval?.kind === 'agitate' && <div className="waves" />}
-      </div>
+    <main className="tank">
+      <Liquid
+        level={levelOf(position)}
+        motion={motionOf(position)}
+        isShaking={interval?.kind === 'agitate'}
+      />
       {pouring && <div className="stream" />}
-      <header className="tank-head">
-        <button className="button button-quiet" onClick={onBack}>
-          Films
+      <header className="top-bar">
+        <button className="icon-button" aria-label="Back to films. The timer keeps going" onClick={onBack}>
+          <Icon name="down" />
         </button>
-        <button className="button button-quiet" onClick={() => setAsking('start-over')}>
-          Start over
-        </button>
-        <button className="button button-quiet" onClick={() => setAsking('stop')}>
-          Stop
+        <p className="tank-film">{filmLabel(profile)}</p>
+        <button className="icon-button" aria-label="Start over or stop" onClick={() => setIsMenuOpen(true)}>
+          <Icon name="more" />
         </button>
       </header>
       {soundOff && (
-        <button className="button button-ink sound-off" onClick={session.restoreSound}>
-          Sound is off. Tap to turn it back on
+        <button className="button button-ink" onClick={session.restoreSound}>
+          <Icon name="sound" />
+          Turn the sound back on
         </button>
       )}
 
       <div className="tank-body">
         <p className="tank-state" role="status">
-          {paused && 'Paused'}
+          {paused ? 'Paused' : pouring ? 'Time to pour' : `Step ${entry.step + 1} of ${profile.steps.length}`}
         </p>
         {pouring ? (
           <h1 className="pour" aria-label={entryTitle(profile, entry)}>
@@ -92,53 +91,65 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         ) : (
           <h1 className={interval && 'agitated'}>{stepLabel(profile, entry.step)}</h1>
         )}
-        <BigTime seconds={Math.ceil(position.remaining / 1000)} />
+        {chemistry && <p className="tank-chemistry">{chemistry}</p>}
+        <BigTime seconds={secondsLeft(position)} />
         {interval && (
           <p className={`instruction instruction-${interval.kind}`}>
             <span role="status">{interval.kind === 'agitate' ? 'Agitate' : 'Rest'}</span>
-            <span className="instruction-time">{formatTime(Math.ceil(interval.remaining / 1000))}</span>
+            <span className="instruction-time">{formatTime(secondsLeft(interval))}</span>
           </p>
         )}
-        <p className="tank-line numerals">{nextLine(profile, pouring ? entry.next : entry.step + 1)}</p>
+        <p className="tank-next">
+          {nextLine(profile, next)}
+          {!pouring && nextChemistry && <span>{nextChemistry}</span>}
+        </p>
       </div>
 
       <div className="tank-controls">
-        <button className="button" onClick={control('restart-step')}>
-          Restart step
+        <button className="control" aria-label="Restart step" onClick={control('restart-step')}>
+          <Icon name="restart" />
+          Restart
         </button>
-        <button className="button button-ink" onClick={control(paused ? 'resume' : 'pause')}>
-          {paused ? 'Resume' : 'Pause'}
+        <button
+          className="control control-main"
+          aria-label={paused ? 'Resume' : 'Pause'}
+          onClick={control(paused ? 'resume' : 'pause')}
+        >
+          <Icon name={paused ? 'play' : 'pause'} />
         </button>
-        <button className="button" onClick={control('skip')}>
-          {pouring ? 'Start now' : 'Skip step'}
+        <button className="control" aria-label={pouring ? 'Start now' : 'Skip step'} onClick={control('skip')}>
+          <Icon name="skip" />
+          {pouring ? 'Start now' : 'Skip'}
         </button>
       </div>
 
-      {asking === 'stop' && (
-        <ConfirmDialog
-          title="Stop this run?"
-          body="The timer and its sounds will end. You cannot pick this run up again."
-          confirm="Stop run"
-          cancel="Keep going"
-          onConfirm={() => {
-            session.dispatch({ type: 'stop' });
-            onBack();
-          }}
-          onCancel={() => setAsking(null)}
-        />
-      )}
-      {asking === 'start-over' && (
-        <ConfirmDialog
-          title="Start over?"
-          body={`The timer goes back to the beginning and ${stepLabel(profile, 0)} starts at once.`}
-          confirm="Start over"
-          cancel="Keep going"
-          onConfirm={() => {
-            session.dispatch({ type: 'start-over' });
-            setAsking(null);
-          }}
-          onCancel={() => setAsking(null)}
-        />
+      {isMenuOpen && (
+        <Sheet title="End this run?" isQuestion onClose={() => setIsMenuOpen(false)}>
+          <p>{!paused && 'The timer keeps going until you choose. '}An ended run cannot be picked up again.</p>
+          <div className="choices">
+            <button
+              className="button button-ink"
+              onClick={() => {
+                session.dispatch({ type: 'stop' });
+                onBack();
+              }}
+            >
+              Stop the timer
+            </button>
+            <button
+              className="button"
+              onClick={() => {
+                session.dispatch({ type: 'start-over' });
+                setIsMenuOpen(false);
+              }}
+            >
+              Start over with {stepLabel(profile, 0)}
+            </button>
+            <button className="button" onClick={() => setIsMenuOpen(false)}>
+              Keep going
+            </button>
+          </div>
+        </Sheet>
       )}
     </main>
   );

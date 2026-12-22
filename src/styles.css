@@ -1,14 +1,57 @@
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* A black and white dark room. The liquid is silver grey and the main action is white. The only hue is the red
+   behind a step that is swiped away. */
 :root {
-  --ink: #241748;
-  --tank: #edf2f2;
+  --ground: #0b0b0b;
+  --raised: #161616;
+  --control: #282828;
+  --line: #2f2f2f;
+  --edge: #7e7e7e;
+  --text: #f4f4f4;
+  --text-soft: #adadad;
+  --liquid: #5e5e5e;
+  --safelight: #ffffff;
+  --delete: #b3202a;
+  --on-safelight: #0b0b0b;
   --gutter: 16px;
+  --page: 560px;
+  /* Lists run to the screen edges, and this lines their text up with the rest. */
+  --row-inset: calc(var(--gutter) + 4px);
+  --slide: cubic-bezier(0.2, 0.8, 0.2, 1);
   --numerals: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
-  color: var(--ink);
-  background: var(--tank);
-  font: 500 18px/1.35 'Sofia Sans Variable', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--ground);
+  color-scheme: dark;
+  accent-color: var(--safelight);
+  caret-color: var(--safelight);
+  font: 500 17px/1.35 'Figtree', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+}
+
+::selection {
+  background: var(--safelight);
+  color: var(--on-safelight);
 }
 
 *,
@@ -22,9 +65,11 @@ h1,
 h2,
 p,
 ul,
-ol {
+ol,
+fieldset {
   margin: 0;
   padding: 0;
+  border: 0;
 }
 
 ul,
@@ -33,23 +78,27 @@ ol {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
   touch-action: manipulation;
 }
 
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--text);
   outline-offset: 3px;
-}
-
-.numerals {
-  font-variant-numeric: tabular-nums;
-}
-
-.nowrap {
-  white-space: nowrap;
 }
 
 .visually-hidden {
@@ -60,141 +109,303 @@ input {
   clip-path: inset(50%);
 }
 
-/* Buttons */
+.icon {
+  flex: none;
+  display: block;
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-more {
+  stroke-width: 3.6;
+}
+
+.icon-play,
+.icon-skip,
+.icon-stop {
+  fill: currentColor;
+}
+
+/* Buttons. They give way under the finger, as there is no hover on a phone. */
+
+.button,
+.control,
+.round-button,
+.live {
+  transition: scale 0.18s var(--slide);
+}
+
+.button:active,
+.control:active,
+.round-button:active,
+.live:active {
+  scale: 0.97;
+}
 
 .button {
-  min-height: 48px;
-  padding: 8px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 18px;
+  border-radius: 32px;
+  background: var(--control);
   font-weight: 650;
   line-height: 1.15;
   text-wrap: balance;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.button:active {
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .button-ink {
-  background: var(--ink);
-  color: #fff;
+  background: var(--text);
+  color: var(--ground);
 }
 
-.button-ink:active {
-  background: color-mix(in srgb, var(--ink) 80%, #fff);
+.button-main {
+  min-height: 64px;
+  background: var(--safelight);
+  color: var(--on-safelight);
+  font-size: 21px;
+  font-weight: 750;
 }
 
-.button-quiet {
-  border-color: transparent;
-  padding-inline: 0;
-  text-align: start;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+.button-delete {
+  background: none;
+  color: var(--safelight);
 }
 
-.button-wide {
-  width: 100%;
-  min-height: 56px;
+.text-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding-inline: 12px;
+  border-radius: 24px;
+  font-weight: 650;
 }
 
-/* Film list and editor */
+.icon-button,
+.round-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
 
-.page {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right))
-    calc(32px + env(safe-area-inset-bottom)) calc(var(--gutter) + env(safe-area-inset-left));
+.round-button {
+  color: var(--text-soft);
+}
+
+.round-button:active {
+  background: var(--control);
+}
+
+.round-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.text-button:active,
+.icon-button:active {
+  background: rgb(244 244 244 / 0.12);
+}
+
+/* Screens */
+
+.screen {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 20px;
+  max-width: var(--page);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) 0
+    calc(var(--gutter) + env(safe-area-inset-left));
 }
 
-.page h1 {
+.screen h1 {
+  padding-inline: 4px;
   font-size: 34px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.films {
+.screen .list-title {
+  padding-block: 28px 20px;
+  font-size: 40px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  margin-inline: -12px;
+}
+
+.note {
+  padding-inline: 4px;
+  font-size: 15px;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+.empty {
+  max-width: 32ch;
+  padding: 16px 4px 24px;
+  font-size: 19px;
+  color: var(--text-soft);
+}
+
+/* The main action stays under the thumb while the screen scrolls behind it. */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding-block: 8px 12px;
+  gap: 10px;
+  margin: auto calc(-1 * var(--gutter)) 0;
+  padding: 36px var(--gutter) calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--ground) 30px);
+  pointer-events: none;
 }
 
-.films h2 {
+.dock > * {
+  pointer-events: auto;
+}
+
+.dock .new-film {
+  align-self: center;
+  width: auto;
+  padding-inline: 24px;
+}
+
+.dock-start {
+  flex-direction: row;
+}
+
+.dock-start .button-main {
+  flex: 1;
+}
+
+.sounds-button {
+  flex: 0 1 132px;
+  min-height: 64px;
+  padding-inline: 8px;
+  background: none;
+  text-align: start;
+}
+
+/* Film list */
+
+.films {
+  border-top: 1px solid var(--line);
+  margin: 0 calc(-1 * var(--gutter)) 16px;
+}
+
+.film {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 16px;
+  width: 100%;
+  padding: 18px var(--row-inset);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.film:active,
+button.step:active {
+  background: var(--raised);
+}
+
+.film-name {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.film-chemistry {
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.film-time {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.film-facts {
+  grid-column: 2;
+  color: var(--text-soft);
+  text-align: end;
+}
+
+.live-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.live-stop {
+  width: 68px;
+  height: 68px;
+  background: var(--control);
+  color: var(--text);
+}
+
+.live {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 10px 22px;
+  border-radius: 34px;
+  background: var(--liquid);
+  text-align: start;
+}
+
+.live-text {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.live-film {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-step {
+  font-size: 18px;
+  font-weight: 750;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.film-strip {
-  display: flex;
-  height: 10px;
-  margin-block: 10px;
-}
-
-.film-strip span {
-  flex-basis: 0;
-  min-width: 6px;
-}
-
-.film-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.film-row p {
-  flex: 1;
-}
-
-.empty {
-  padding-block: 12px;
-  max-width: 30ch;
-}
-
-.note {
-  font-size: 16px;
-  max-width: 48ch;
-}
-
-.live {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  padding: 14px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--liquid);
-  text-align: start;
-  cursor: pointer;
-}
-
-.live-film {
-  overflow-wrap: anywhere;
-}
-
-.live-step {
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
 .live-action {
-  margin-top: 6px;
   font-weight: 650;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
 }
 
 .notice {
@@ -202,107 +413,414 @@ input {
   align-items: center;
   gap: 16px;
   padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 12px;
-  background: #fff;
+  background: var(--control);
 }
 
 .notice p {
   flex: 1;
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.stacked {
-  display: grid;
-  gap: 6px;
-  font-weight: 650;
+.notice .button {
+  width: auto;
 }
 
-.field {
-  width: 100%;
-  min-width: 0;
-  height: 52px;
-  padding: 0 12px;
-  border: 2px solid color-mix(in srgb, var(--ink) 62%, #fff);
-  border-radius: 8px;
-  background: #fff;
-  font-size: 18px;
-  font-weight: 600;
+/* Film profile */
+
+.film-total {
+  padding: 6px 4px 0;
 }
 
-.field::placeholder {
-  color: color-mix(in srgb, var(--ink) 72%, #fff);
-  font-weight: 500;
-}
-
-.field[aria-invalid='true'] {
-  border-style: dashed;
-  border-color: var(--ink);
-}
-
-.gap-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px;
-  align-items: center;
-  gap: 4px 8px;
-  font-weight: 650;
+.film-notes {
+  padding: 10px 4px 0;
+  max-width: 60ch;
+  color: var(--text-soft);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .steps {
-  display: grid;
-  gap: 8px;
+  margin: 22px calc(-1 * var(--gutter)) 14px;
+  border-top: 1px solid var(--line);
 }
 
-/* The coloured handles stack into one column of liquid, in the colours the run will show. */
 .step {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 8px;
-  background: var(--tank);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 14px var(--row-inset);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
 }
 
-.step-fields {
+button.step:focus-visible {
+  outline-offset: -3px;
+}
+
+/* A step slides left off its Delete button. Up and down still scrolls the page. */
+.swipe {
+  position: relative;
+  overflow: hidden;
+}
+
+.swipe-cover {
+  position: relative;
+  background: var(--ground);
+  touch-action: pan-y;
+  transition: translate 0.25s var(--slide);
+}
+
+.swipe-cover .step {
+  touch-action: pan-y;
+}
+
+.swipe-dragging .swipe-cover {
+  transition: none;
+}
+
+/* Stays visible until the step has slid back over it. */
+.step-delete {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  background: var(--delete);
+  font-weight: 700;
+  visibility: hidden;
+  transition: visibility 0s 0.25s;
+}
+
+.swipe-uncovered .step-delete {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.step-delete:focus-visible {
+  outline-offset: -3px;
+}
+
+.step-delete span {
+  text-align: center;
+  transition: translate 0.18s var(--slide);
+}
+
+.step-text {
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px;
-  gap: 4px 8px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.step-name {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.step-chemistry {
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.step-agitation {
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+.step-time {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .step-handle {
   display: grid;
   place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: var(--liquid);
+  width: 52px;
+  height: 52px;
+  margin-right: -10px;
+  color: var(--text-soft);
   cursor: grab;
   /* A drag that starts here moves the step. Anywhere else on the row it scrolls the page. */
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
-.step-fields .field {
-  padding-inline: 8px;
+/* Where a dragged step will land. */
+.step-landing > * {
+  opacity: 0;
 }
 
-.agitation-line {
+.step-lifted {
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--control);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.55);
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-inline: -8px;
+}
+
+.time-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 60px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pour-row {
+  margin: 6px calc(-1 * var(--gutter)) 16px;
+  padding: 6px var(--row-inset);
+  border-block: 1px solid var(--line);
+}
+
+.time-field {
+  display: grid;
+  grid-template-columns: 48px 72px 48px;
+  align-items: center;
+  gap: 4px 2px;
+}
+
+/* The hint of an invalid time gets the full width under the field and its buttons. */
+.duration {
+  display: contents;
+}
+
+.duration .field {
+  background: var(--control);
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.field-hint {
+  grid-row: 2;
   grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Sheets */
+
+.sheet {
+  width: 100%;
+  max-width: var(--page);
+  max-height: calc(100dvh - 28px - env(safe-area-inset-top));
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  overflow: hidden;
+  color: inherit;
+  background: var(--raised);
+  transform: translateY(100%);
+  transition:
+    transform 0.2s ease-in,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+
+.sheet[open] {
+  display: flex;
+  transform: none;
+  transition-duration: 0.32s;
+  transition-timing-function: var(--slide);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background 0.2s,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+
+  .sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+.sheet-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sheet-head {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+  padding: 20px 8px 8px 20px;
+  touch-action: none;
+  cursor: grab;
 }
 
-.agitation-line .icon-button {
-  flex: none;
-  margin-left: auto;
+.sheet-head::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--edge);
+}
+
+.sheet h2 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.sheet-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.choices {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.choices .button {
+  min-height: 60px;
+}
+
+.line-field {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: center;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-soft);
+}
+
+.line-field:focus-within {
+  border-color: var(--safelight);
+}
+
+.line-notes {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 16px;
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+textarea.field {
+  height: auto;
+  padding-block: 8px 14px;
+  line-height: 1.4;
+  resize: none;
+}
+
+.field:focus {
+  outline: none;
+}
+
+.duration .field:focus {
+  outline: 2px solid var(--safelight);
+}
+
+.field::placeholder {
+  color: #8f8581;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.field[aria-invalid='true'] {
+  outline-style: dashed;
+}
+
+.time-row-main .duration .field {
+  height: 56px;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.time-row-main {
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-soft);
+}
+
+.time-row-main .time-field {
+  grid-template-columns: 52px 100px 52px;
+}
+
+.time-row-main .round-button {
+  width: 52px;
+  height: 52px;
+}
+
+.chemistry legend {
+  padding: 26px 0 2px;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+fieldset {
+  min-width: 0;
+}
+
+.agitation {
+  margin-top: 16px;
+}
+
+.agitation .note {
+  padding: 6px 0 0;
 }
 
 .switch {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  min-width: 48px;
-  font-weight: 600;
+  justify-content: space-between;
+  min-height: 56px;
+  font-size: 19px;
+  font-weight: 750;
   cursor: pointer;
 }
 
@@ -310,216 +828,87 @@ input {
   appearance: none;
   flex: none;
   position: relative;
-  width: 46px;
-  height: 28px;
+  width: 56px;
+  height: 34px;
   margin: 0;
-  border: 2px solid var(--ink);
-  border-radius: 14px;
-  background: #fff;
+  border: 2px solid var(--edge);
+  border-radius: 17px;
+  background: var(--ground);
   cursor: pointer;
+  transition: background 0.18s;
 }
 
 .switch input::before {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--ink);
-  transition: transform 0.15s;
+  background: var(--text);
+  transition: transform 0.18s var(--slide);
 }
 
 .switch input:checked {
-  background: var(--ink);
+  border-color: var(--safelight);
+  background: var(--safelight);
 }
 
 .switch input:checked::before {
-  background: #fff;
-  transform: translateX(18px);
+  background: var(--on-safelight);
+  transform: translateX(22px);
 }
 
-.agitation-brief {
-  min-width: 48px;
-  padding-block: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.agitation-panel {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: 8px;
-  padding-bottom: 8px;
-}
-
-.agitation-field {
-  display: grid;
-  gap: 4px;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.agitation-panel .note {
-  grid-column: 1 / -1;
-}
-
-/* Where a dragged step will land. */
-.step-landing {
-  border-radius: 8px;
-  outline: 3px dashed var(--ink);
-}
-
-.step-landing > * {
-  opacity: 0;
-}
-
-.step-lifted {
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+.row {
+  display: flex;
   align-items: center;
-  min-height: 60px;
-  padding-right: 16px;
-  outline: 3px solid var(--ink);
-  border-radius: 8px;
-  background: #fff;
-  font-weight: 650;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: start;
 }
 
-.step-lifted .step-handle {
-  align-self: stretch;
+.row > span:first-child {
+  flex: 1;
 }
 
-.lifted-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.row:active {
+  opacity: 0.7;
 }
 
-/* The hint of an invalid time gets the full width under the row's fields. */
-.duration {
-  display: contents;
+.rows li + li {
+  border-top: 1px solid var(--line);
 }
 
-.duration .field {
-  text-align: end;
+.row-value {
+  color: var(--text-soft);
 }
 
-.field-hint {
-  grid-column: 1 / -1;
-  font-size: 15px;
-  line-height: 1.2;
-}
-
-.icon-button {
+.badge {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
 }
 
-.icon-button:active {
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
+.badge .icon {
+  width: 20px;
 }
 
-.icon-button svg,
-.step-handle svg {
-  width: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.button-delete {
-  align-self: start;
-}
-
-/* Adding steps */
-
-.editor {
-  --shelf-rows: 1;
-  min-height: 100dvh;
-  padding-bottom: 0;
-}
-
-@media (min-height: 700px) {
-  .editor {
-    --shelf-rows: 2;
-  }
-}
-
-.editor .step,
-.editor .field {
-  scroll-margin-block: 16px calc(var(--shelf-rows) * 56px + 60px + env(safe-area-inset-bottom));
-}
-
-.presets {
-  display: grid;
-  gap: 8px;
-}
-
-.presets h2 {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.preset {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.presets-all .preset-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.presets-all .preset {
-  min-height: 56px;
-  padding-inline: 8px;
-  white-space: normal;
-}
-
-.presets-shelf {
-  position: sticky;
-  bottom: 0;
-  margin: auto calc(-1 * var(--gutter)) 0;
-  padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
-  border-top: 2px solid var(--ink);
-  background: var(--tank);
-}
-
-.presets-shelf h2 {
-  padding-inline: var(--gutter);
-}
-
-.presets-shelf .preset-buttons {
-  display: grid;
-  grid-template-rows: repeat(var(--shelf-rows), auto);
-  grid-auto-flow: column;
-  justify-content: start;
-  gap: 8px;
-  padding-inline: var(--gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
+.badge-added {
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 750;
 }
 
 /* Run screen: the whole screen is the tank. It drains during a step and refills while pouring. */
 
 .tank {
-  --width: min(100vw, 560px);
+  --width: min(100vw, var(--page));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -529,9 +918,9 @@ input {
   width: 100%;
   min-height: 100dvh;
   padding: calc(4px + env(safe-area-inset-top))
-    max(calc(var(--gutter) + env(safe-area-inset-right)), calc((100vw - 560px) / 2))
-    calc(16px + env(safe-area-inset-bottom))
-    max(calc(var(--gutter) + env(safe-area-inset-left)), calc((100vw - 560px) / 2));
+    max(calc(var(--gutter) + env(safe-area-inset-right)), calc((100vw - var(--page)) / 2))
+    calc(20px + env(safe-area-inset-bottom))
+    max(calc(var(--gutter) + env(safe-area-inset-left)), calc((100vw - var(--page)) / 2));
   user-select: none;
   -webkit-user-select: none;
 }
@@ -545,7 +934,7 @@ input {
 .liquid::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: calc(var(--reach) - 1px) 0 0;
   background: var(--liquid);
 }
 
@@ -557,32 +946,19 @@ input {
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* While agitating, the surface rocks from side to side. At rest it lies flat. */
-.liquid:has(.waves)::before {
-  top: 24px;
-}
-
-.waves {
+/* The surface is drawn in a strip around the level. The rest of the liquid starts inside the strip,
+   below the deepest wave, so no gap can open between them. */
+.surface {
   position: absolute;
-  inset: 0 -10% auto;
-  height: 64px;
-  background: var(--liquid);
-  transform: rotate(4deg);
-  transform-origin: top;
-  animation: rock 0.7s ease-in-out infinite alternate;
+  top: calc(-1 * var(--reach));
+  left: 0;
+  width: 100%;
+  height: calc(2 * var(--reach));
+  fill: var(--liquid);
 }
 
-.liquid-still .waves {
-  animation-play-state: paused;
-}
-
-@keyframes rock {
-  from {
-    transform: rotate(4deg);
-  }
-  to {
-    transform: rotate(-4deg);
-  }
+.surface-far {
+  opacity: 0.55;
 }
 
 /* While pouring, the next chemical falls from the top into the rising level. */
@@ -594,34 +970,18 @@ input {
   background: var(--liquid);
 }
 
-.tank-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 56px;
-}
-
-.tank-head .button {
-  min-width: 56px;
-  min-height: 56px;
-}
-
-.tank-head .button:last-child:not(:first-child) {
-  text-align: end;
+.tank .icon-button {
+  width: 56px;
+  height: 56px;
 }
 
 .tank-film {
   flex: 1;
   overflow: hidden;
+  font-weight: 600;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.sound-off {
-  width: 100%;
-  min-height: 56px;
 }
 
 .tank-body {
@@ -632,10 +992,9 @@ input {
 }
 
 .tank-state {
-  min-height: 1.2em;
-  font-size: 22px;
-  font-weight: 650;
-  line-height: 1.2;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .tank h1 {
@@ -645,16 +1004,15 @@ input {
   overflow: hidden;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  font-size: clamp(36px, calc(var(--width) * 0.13), 60px);
+  font-size: clamp(34px, calc(var(--width) * 0.115), 54px);
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .tank .pour {
   display: grid;
-  gap: 4px;
-  font-size: clamp(27px, calc(var(--width) * 0.088), 44px);
+  font-size: clamp(25px, calc(var(--width) * 0.084), 42px);
 }
 
 .pour span {
@@ -663,68 +1021,12 @@ input {
   white-space: nowrap;
 }
 
-.tank h1.agitated {
-  display: block;
-  overflow: hidden;
-  font-size: clamp(26px, calc(var(--width) * 0.08), 38px);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The box is as tall as four figures, the largest size, so losing a digit moves nothing else. */
-.time {
-  --fit: calc(var(--width) - 2 * var(--gutter));
-  display: flex;
-  align-items: center;
-  height: min(calc(var(--fit) / 1.525 * 0.7), 32dvh);
-  margin-block: clamp(10px, 3dvh, 28px);
-}
-
-.tank-ready .time {
-  height: auto;
-}
-
-.time span {
-  margin-left: -0.035em;
-  font-family: var(--numerals);
-  font-size: min(calc(var(--fit) / var(--time-em)), 46dvh);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.7;
-  white-space: nowrap;
-}
-
-/* The sound is only off while running, so the line for "Paused" can make room for the banner. */
-.sound-off + .tank-body .tank-state {
-  display: none;
-}
-
-/* What to do now, readable from two metres. A filled block means move, an outline means leave it. */
-.instruction {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-  padding: 8px 14px;
-  border: 4px solid var(--ink);
-  border-radius: 8px;
-  font-size: clamp(38px, calc(var(--width) * 0.125), 60px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-.instruction-agitate {
-  background: var(--ink);
-  color: #fff;
-}
-
-.instruction-time {
-  font-family: var(--numerals);
-  font-size: 1.25em;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.8;
+.tank-chemistry {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .tank-line {
@@ -739,86 +1041,211 @@ input {
   margin-top: 12px;
 }
 
+/* The box is as tall as four figures, the largest size, so losing a digit moves nothing else. */
+.time {
+  --fit: calc(var(--width) - 2 * var(--gutter));
+  display: flex;
+  align-items: center;
+  height: min(calc(var(--fit) / 1.525 * 0.7), 32dvh);
+  margin-block: clamp(14px, 3dvh, 28px);
+}
+
+.time span {
+  margin-left: -0.035em;
+  font-family: var(--numerals);
+  font-size: min(calc(var(--fit) / var(--time-em)), 46dvh);
+  font-weight: 800;
+  line-height: 0.7;
+  white-space: nowrap;
+}
+
+/* What to do now, readable from two metres. A filled block means move. Plain text means leave it. */
+.instruction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-block: 12px;
+  border-radius: 20px;
+  transition: padding 0.25s var(--slide);
+  font-size: clamp(34px, calc(var(--width) * 0.115), 56px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.instruction-agitate {
+  padding-inline: 20px;
+  background: var(--text);
+  color: var(--ground);
+}
+
+.instruction-time {
+  font-family: var(--numerals);
+  font-size: 1.3em;
+  letter-spacing: 0;
+  line-height: 0.8;
+}
+
+.tank-next {
+  display: grid;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* No panel behind the buttons, so the liquid can be seen draining to the end. */
 .tank-controls {
   display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 8px;
 }
 
-.tank-controls .button {
-  min-height: 76px;
-  padding-inline: 8px;
-}
-
-.tank-controls .button-ink {
-  font-size: 24px;
-}
-
-.button-large {
-  width: 100%;
-  min-height: clamp(104px, 22dvh, 168px);
-  font-size: clamp(30px, calc(var(--width) * 0.095), 44px);
-  font-weight: 800;
+.control {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 92px;
+  padding-inline: 6px;
+  font-size: 16px;
+  font-weight: 650;
   line-height: 1.1;
-  overflow-wrap: anywhere;
 }
 
-/* Dialogs */
-
-dialog {
-  width: min(calc(100vw - 32px), 420px);
-  padding: 24px 20px;
-  border: 0;
-  border-radius: 8px;
-  color: inherit;
-  background: #fff;
+.control .icon {
+  width: 28px;
 }
 
-dialog::backdrop {
-  background: rgb(36 23 72 / 0.6);
+.control-main {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--ground);
 }
 
-dialog h2 {
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
+.control-main .icon {
+  width: 44px;
+  stroke-width: 3.2;
 }
 
-.sounds {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 16px;
+/* Going from screen to screen */
+
+::view-transition-group(root) {
+  animation-duration: 0.26s;
 }
 
-.sounds .button {
-  min-height: 64px;
-  padding-inline: 8px;
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.26s;
+  animation-timing-function: var(--slide);
+  mix-blend-mode: normal;
 }
 
-dialog p {
-  margin-block: 8px 24px;
+[data-slide='forward']::view-transition-old(root) {
+  animation-name: leave-left;
 }
 
-.dialog-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+[data-slide='forward']::view-transition-new(root) {
+  animation-name: enter-right;
 }
 
-.dialog-actions .button {
-  min-height: 60px;
-  padding-inline: 8px;
+[data-slide='back']::view-transition-old(root) {
+  z-index: 1;
+  animation-name: leave-right;
+}
+
+[data-slide='back']::view-transition-new(root) {
+  animation-name: enter-left;
+}
+
+@keyframes enter-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes leave-left {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes enter-left {
+  from {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes leave-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-height: 640px) {
+  .tank {
+    gap: 6px;
+  }
+
+  .control {
+    min-height: 72px;
+  }
+
+  .control-main {
+    width: 80px;
+    height: 80px;
+  }
+
+  .tank .agitated {
+    -webkit-line-clamp: 1;
+  }
+
+  /* Turning the sound back on matters more than what comes next. */
+  .button + .tank-body .tank-next {
+    display: none;
+  }
+
+  .tank-chemistry,
+  .tank-next {
+    font-size: 17px;
+  }
+
+  .tank-chemistry,
+  .tank-next span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .time {
+    height: min(calc(var(--fit) / 1.525 * 0.7), 26dvh);
+    margin-block: 12px;
+  }
+
+  .time span {
+    font-size: min(calc(var(--fit) / var(--time-em)), 37dvh);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .liquid,
+  .sheet,
+  .sheet::backdrop,
+  .button,
+  .control,
+  .round-button,
+  .live,
+  .instruction,
+  .swipe-cover,
+  .step-delete,
+  .step-delete span,
+  .switch input,
   .switch input::before {
     transition: none;
-  }
-
-  .waves {
-    animation: none;
   }
 }

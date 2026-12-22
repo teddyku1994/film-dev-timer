@@ -28,7 +28,7 @@ export function DurationInput({ label, seconds, range, onChange }: Props) {
   return (
     <div className="duration">
       <input
-        className="field numerals"
+        className="field"
         inputMode="numeric"
         autoComplete="off"
         aria-label={label}

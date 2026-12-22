@@ -14,11 +14,11 @@ export function DoneScreen({ session, profile, onBack }: Props) {
         <h1>Finished</h1>
         <p className="tank-line">{filmLabel(profile)} has been through all its steps.</p>
       </div>
-      <button className="button button-wide" onClick={() => session.dispatch({ type: 'start-over' })}>
+      <button className="button" onClick={() => session.dispatch({ type: 'start-over' })}>
         Start over
       </button>
       <button
-        className="button button-ink button-large"
+        className="button button-main"
         onClick={() => {
           session.dispatch({ type: 'stop' });
           onBack();
