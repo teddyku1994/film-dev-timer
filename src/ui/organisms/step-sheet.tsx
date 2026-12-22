@@ -100,7 +100,9 @@ export function StepSheet({ step, label, pourOutSeconds, isNew, onChange, onDele
         )}
       </fieldset>
 
-      <DeleteBar onClick={onDelete}>Delete step</DeleteBar>
+      <DeleteBar className="mt-4" onClick={onDelete}>
+        Delete step
+      </DeleteBar>
     </Sheet>
   );
 }
