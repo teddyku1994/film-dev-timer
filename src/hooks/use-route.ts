@@ -17,8 +17,11 @@ function parseHash(hash: string): Route {
 /** Adds a history entry, so the phone's back button returns to the film list. */
 export const pushHash = (hash: string) => history.pushState({ fromApp: true }, '', hash);
 
-/** Slides between screens where the browser can. The change itself never waits for the slide. */
-function slide(direction: 'forward' | 'back', change: () => void) {
+/**
+ * Slides between screens where the browser can. The change itself never waits for the slide.
+ * `flood` grows the live bar into the tank instead, in `src/styles.css`.
+ */
+function slide(direction: 'forward' | 'back' | 'flood', change: () => void) {
   if (!document.startViewTransition || prefersLessMotion() || document.visibilityState !== 'visible') {
     change();
     return;
@@ -48,14 +51,14 @@ export function useRoute() {
     return () => window.removeEventListener('popstate', read);
   }, []);
 
-  function open(hash: string) {
+  function open(hash: string, direction: 'forward' | 'flood' = 'forward') {
     pushHash(hash);
-    slide('forward', () => show(hash));
+    slide(direction, () => show(hash));
   }
 
   return {
     route,
-    openRun: () => open(RUN_HASH),
+    openRun: (direction: 'forward' | 'flood') => open(RUN_HASH, direction),
     openFilm: (id: string) => open(`#film/${id}`),
     /** The run takes the film screen's place, so going back from it returns to the films. */
     filmToRun() {

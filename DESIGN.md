@@ -164,7 +164,7 @@ components:
     height: "48px"
     width: "72px"
   live:
-    backgroundColor: "{colors.liquid}"
+    backgroundColor: "{colors.secondary}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.button}"
     padding: "12px 22px"
@@ -213,7 +213,7 @@ Neutral blacks, greys and off-whites, like a black and white print. The only hue
 
 - **Primary** (`--primary`, #ffffff): Pure white, the lamp of this dark room. It fills the main action (New film, Start, Back to films) and a switch that is on. It also marks the field being edited, the text cursor and selected text. Text on it is always Primary Foreground.
 - **Primary Foreground** (`--primary-foreground`, #0b0b0b): Text and the switch knob on Primary.
-- **Liquid** (`--liquid`, #5e5e5e): A mid grey, dark enough to carry off-white text. It is the middle tone of the tank and the pouring stream, and the fill of the bar that leads back to a running timer.
+- **Liquid** (`--liquid`, #5e5e5e): A mid grey, dark enough to carry off-white text. It is the middle tone of the tank and the pouring stream, and of the liquid in the bar that leads back to a running timer.
 
 ### Tertiary
 
@@ -223,7 +223,7 @@ Neutral blacks, greys and off-whites, like a black and white print. The only hue
 
 - **Background** (`--background`, #0b0b0b): The room. Every screen, and text on off-white fills.
 - **Card** (`--card`, #161616): Sheets, and a row while it is pressed.
-- **Secondary** (`--secondary`, #282828): Secondary buttons, time fields, the notice bar, and a row while it is dragged.
+- **Secondary** (`--secondary`, #282828): Secondary buttons, time fields, the notice bar, the empty part of the live bar, and a row while it is dragged.
 - **Border** (`--border`, #2f2f2f): The 1px lines between rows. Decoration only, as it is too faint to mark a control.
 - **Control Border** (`--control-border`, #7e7e7e): The outline of a switch that is off, and the grip on a sheet.
 - **Foreground** (`--foreground`, #f4f4f4): Main text. Also the fill of the pause button, the Agitate block and the first answer in a question sheet.
@@ -342,7 +342,7 @@ A label and a value on one line, like a form filled in by hand.
 
 ### Live bar
 
-A square bar in Liquid (`live-bar.tsx`), docked above New film while a timer runs. It names the film, the step and the time left, and opens the run screen. It is the only place outside the run screen that uses Liquid.
+A square slice of the tank (`live-bar.tsx`), docked above New film while a timer runs. It names the film, the step and the time left, and opens the run screen. The same shader draws the liquid at a third of the size. Its level is the level of the tank, and it sloshes while agitating. There is no stream or run-off. The empty part is Secondary, so the bar still reads as a button when nearly empty, and a finished run is all Secondary. It is the only place outside the run screen that uses Liquid.
 
 ### The tank
 
@@ -353,15 +353,20 @@ The signature component (`src/ui/templates/tank.tsx`). The whole screen is the t
 - **Agitating:** The surface sloshes between the walls, 1.5s there and back, with ripples and bubbles. Afterwards it settles until it lies flat.
 - **Pouring out:** For the first 40% of the time to pour (`POUR_OUT_PART` in `src/lib/pour.ts`) the tank is empty and the old chemical runs down the glass in uneven drips. After a skip, what was left drains away in 1s. When pouring out has its own time before the end of a step, it takes all of that time.
 - **Pouring in:** For the rest, or for all of the time between steps when pouring out came earlier, a thin stream curves in from beyond the top right corner, narrows as it falls, and joins the rising level with ripples, splashes and bubbles.
+- **Foam:** In a step with a wetting agent or stabilizer, a thin band of fine suds sits along the waterline and rides it down. `src/lib/foam.ts` finds these steps by their name or product. The suds stay within the greys that text can sit on, apart from the lit edge of the ones on top.
 - **Filling:** At the start of a step the tank fills in 0.45s.
 - **Paused:** Everything holds still where it was, and nothing is redrawn. At rest it is redrawn only as the level moves.
 - **Reduced motion:** A flat level in Liquid jumps from second to second, with no waves, drips or stream. Browsers without WebGL 2 get the same flat level, but it slides.
 - **Agitate block:** Off-white with Background text (`instruction.tsx`). A filled block means move, plain text means leave the tank alone.
 - **Controls:** Restart and Skip have an icon over a word, with no fill. Pause is a 104px off-white square between them.
 
+### Developed grain
+
+When a run is finished, silver grain comes up out of Background behind the text over 3s, denser areas first, then holds still and is not drawn again (`grain.tsx`, `src/lib/grain-shader.ts`). It stays dark and sparse, at most #4c4c4c, so it reads as texture and not as a second light area. With reduced motion it is there at once. Without WebGL 2 there is none.
+
 ### Moving between screens
 
-A new screen slides in from the right over 0.26s while the old one moves a quarter of the way left. Back is the reverse. Sheets follow the finger and settle with UI SDK's spring. Slides use `ease-slide` (`cubic-bezier(0.2, 0.8, 0.2, 1)`), and with reduced motion none of this moves.
+A new screen slides in from the right over 0.26s while the old one moves a quarter of the way left. Back is the reverse. Opening a running timer from the live bar is the exception: the bar grows into the tank over 0.5s with its level kept, then the text fades in. Going back from it slides as usual. Sheets follow the finger and settle with UI SDK's spring. Slides use `ease-slide` (`cubic-bezier(0.2, 0.8, 0.2, 1)`), and with reduced motion none of this moves.
 
 ## Do's and Don'ts
 

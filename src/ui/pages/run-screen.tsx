@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { chemistryLine, filmLabel, formatTime, stepLabel, type Profile } from '@/domain/profile';
 import { secondsLeft, type Position } from '@/domain/run';
 import { entryTitle, pourLines } from '@/domain/timeline';
-import { outPartOf, pourAt } from '@/lib/pour';
+import { isFoaming } from '@/lib/foam';
+import { liquidOf, motionOf } from '@/lib/liquid-level';
+import { outPartOf } from '@/lib/pour';
 import { cn } from '@/lib/utils';
 import type { Session } from '@/session';
 import { BigTime } from '@/ui/atoms/big-time';
@@ -32,21 +34,6 @@ const nextLine = (profile: Profile, next: number) =>
     ? `Next: ${stepLabel(profile, next)}, ${formatTime(profile.steps[next].seconds)}`
     : 'This is the last step';
 
-/**
- * How full the tank is, from 0 to 1, and which way it is being poured. It drains during a step and
- * refills while pouring. A running level is a second ahead, because the slide towards it takes until
- * the next update.
- */
-function liquidOf({ phase, entry, elapsed }: Props['position']) {
-  const shown = Math.min(1, (elapsed + (phase === 'running' ? 1000 : 0)) / (entry.seconds * 1000));
-  return entry.kind === 'step' ? { level: 1 - shown } : pourAt(shown, entry.pour);
-}
-
-function motionOf({ phase, entry, elapsed }: Props['position']) {
-  if (phase === 'paused') return 'still';
-  return entry.kind === 'step' && elapsed < 1000 ? 'fill' : 'slide';
-}
-
 export function RunScreen({ session, profile, position, soundOff, onBack }: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { entry, interval } = position;
@@ -64,6 +51,7 @@ export function RunScreen({ session, profile, position, soundOff, onBack }: Prop
         {...liquidOf(position)}
         motion={motionOf(position)}
         isShaking={interval?.kind === 'agitate'}
+        hasFoam={!pouring && isFoaming(profile.steps[entry.step])}
         pourOutSeconds={
           pouring && entry.pour !== 'in' ? entry.seconds * outPartOf(entry.pour) - 1 : USUAL_RUNOFF_SECONDS
         }

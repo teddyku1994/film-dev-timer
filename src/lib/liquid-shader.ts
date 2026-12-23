@@ -9,6 +9,13 @@ const FAR_SECONDS = 0.22;
 /** Bubble patterns repeat after this many cells, so their scroll can wrap without a jump. */
 const CELLS = 64;
 
+/**
+ * How large one of the shader's pixels is drawn, in CSS pixels. The waves, bubbles and light are tuned
+ * for a whole phone screen, so a bar is drawn as a larger tank seen from further away.
+ */
+const UNITS = { tank: 1, bar: 1 / 3 };
+export type LiquidSize = keyof typeof UNITS;
+
 export interface LiquidState {
   /** From 0 to 1. */
   level: number;
@@ -23,6 +30,8 @@ export interface LiquidState {
   streamBottom: number;
   /** How disturbed the surface is where the stream lands, from 0 to 1. */
   impact: number;
+  /** How far the foam has gathered, from 0 to 1. */
+  foam: number;
 }
 
 const grey = (value: number) => (value / 255).toFixed(4);
@@ -32,7 +41,7 @@ void main() {
   gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
 }`;
 
-/** Works in CSS pixels from the top left. Distances are positive inside the liquid. */
+/** Works in pixels of the size in UNITS from the top left. Distances are positive inside the liquid. */
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize;
@@ -48,6 +57,8 @@ uniform float uRunoff;
 uniform vec2 uStream;
 uniform float uImpact;
 uniform float uDrops;
+uniform float uFoam;
+uniform float uLine;
 out vec4 colour;
 
 const float PI = 3.14159265;
@@ -144,6 +155,45 @@ float bubbles(vec2 p, float cell, float scroll, float amount) {
   return ring * smoothstep(1.0 - amount, 1.15 - amount, a);
 }
 
+/*
+ * Suds along the waterline. They keep their place across the tank and only follow the surface, so they
+ * hold still at rest. Gives how far inside the nearest bubble this is, and how lit it is there.
+ */
+vec2 foam(vec2 p, float below, float grain, float growth) {
+  float sway = 5.0 * uStrength * uSwing.x * sin(PI * p.x / uSize.x);
+  /* The top row floats half out of the liquid. */
+  vec2 q = vec2(p.x + sway, below) / grain + vec2(0.0, 0.6);
+  vec2 corner = floor(q);
+  float first = -100.0;
+  float second = -100.0;
+  vec2 toward = vec2(0.0);
+  for (int i = 0; i < 9; i++) {
+    vec2 id = corner + vec2(float(i % 3 - 1), float(i / 3 - 1));
+    if (id.y < 0.0) continue;
+    float a = hash(id);
+    float b = hash(id + 41.0);
+    vec2 middle = id + vec2(mix(0.25, 0.75, a), mix(0.25, 0.75, b));
+    middle += 0.1 * uStrength * vec2(sin(3.0 * uFlow + TURN * b), sin(4.0 * uFlow + TURN * a));
+    /* The band is one to three bubbles thick. */
+    float rows = 1.9 + 0.7 * sin(id.x * 0.23 + 1.0) + 0.45 * sin(id.x * 0.61 + 4.0);
+    float size = growth * mix(0.45, 0.8, hash(id + 83.0)) * smoothstep(-0.3, 0.6, rows - id.y - b);
+    if (size < 0.06) continue;
+    float within = size - distance(q, middle);
+    if (within > first) {
+      second = first;
+      first = within;
+      toward = (q - middle) / size;
+    } else {
+      second = max(second, within);
+    }
+  }
+  /* Bubbles that touch share a flat wall. */
+  float wall = exp(-max(min(first, first - second), 0.0) / 0.12);
+  float facing = dot(toward, vec2(-0.55, -0.85));
+  float shine = smoothstep(0.35, 0.6, facing) * (1.0 - smoothstep(0.65, 0.9, facing));
+  return vec2(first * grain, clamp(wall * (0.9 + 0.2 * facing) + 0.35 * shine, 0.0, 1.0));
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y * uScale - gl_FragCoord.y) / uScale;
   float top = (1.0 - uLevel) * uSize.y;
@@ -161,6 +211,14 @@ void main() {
   if (uImpact > 0.01) inside = join(inside, splash(p, hit), 5.0);
   if (uRunoff > 0.0 && uRunoff < 1.0) {
     inside = join(inside, join(runs(p, 58.0, 1.0), runs(p + vec2(23.0, 0.0), 37.0, 2.0), 8.0), 16.0);
+  }
+
+  /* Bubbles shrink less than the rest of a small bar, or they would be too fine to see. */
+  float grain = 5.0 * sqrt(uLine);
+  vec2 suds = vec2(-100.0, 0.0);
+  if (uFoam > 0.0 && near > -2.0 * grain && near < 4.0 * grain) {
+    suds = foam(p, near, grain, uFoam * present);
+    inside = max(inside, suds.x);
   }
 
   /* Light comes from above and to the left. */
@@ -184,9 +242,15 @@ void main() {
     float air = bubbles(p, 30.0, uScroll.x, amount) + bubbles(p + 11.0, 52.0, uScroll.y, amount * 0.7);
     shade += 0.13 * air * smoothstep(2.0, 14.0, depth);
   }
+  if (suds.x > 0.0) {
+    /* Hardly any light can be added under the text, so the bubbles show by their darker middles. */
+    float film = mix(${grey(GREYS.deep)}, ${grey(GREYS.base)}, 0.8);
+    float strength = smoothstep(0.0, 0.1 * grain, suds.x) * mix(1.0, 0.6, smoothstep(0.0, 3.0 * grain, near));
+    shade = mix(shade, mix(film, ${grey(GREYS.bright)}, suds.y), strength);
+  }
   shade = min(shade, ${grey(GREYS.bright)});
 
-  float rim = exp(-max(inside, 0.0) / 1.3) * lit;
+  float rim = exp(-max(inside, 0.0) / (1.3 * uLine)) * lit;
   shade = mix(shade, ${grey(GREYS.rim)}, rim * 0.85);
 
   float pixel = 0.6 / uScale;
@@ -215,12 +279,15 @@ const UNIFORMS = [
   'uStream',
   'uImpact',
   'uDrops',
+  'uFoam',
+  'uLine',
 ] as const;
 
 export type LiquidPainter = (state: LiquidState) => void;
 
 /** Returns null where the shader cannot run. The painter fits the canvas to its size on the page. */
-export function createLiquidPainter(canvas: HTMLCanvasElement): LiquidPainter | null {
+export function createLiquidPainter(canvas: HTMLCanvasElement, size: LiquidSize = 'tank'): LiquidPainter | null {
+  const unit = UNITS[size];
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, powerPreference: 'low-power' });
   const program = gl?.createProgram();
   if (!gl || !program) return null;
@@ -253,7 +320,7 @@ export function createLiquidPainter(canvas: HTMLCanvasElement): LiquidPainter | 
       [3, 2.1],
     ].map(([count, shift]) => Math.sin((TURN * seconds * Math.sqrt(count)) / SLOSH_SECONDS + shift));
 
-  return ({ level, seconds, strength, runoff, streamTop, streamBottom, impact }) => {
+  return ({ level, seconds, strength, runoff, streamTop, streamBottom, impact, foam }) => {
     const { clientWidth, clientHeight } = canvas;
     const scale = Math.min(2, devicePixelRatio);
     const width = Math.round(clientWidth * scale);
@@ -264,8 +331,8 @@ export function createLiquidPainter(canvas: HTMLCanvasElement): LiquidPainter | 
       canvas.height = height;
     }
     gl.viewport(0, 0, width, height);
-    gl.uniform2f(at.uSize, clientWidth, clientHeight);
-    gl.uniform1f(at.uScale, scale);
+    gl.uniform2f(at.uSize, clientWidth / unit, clientHeight / unit);
+    gl.uniform1f(at.uScale, scale * unit);
     gl.uniform1f(at.uLevel, level);
     gl.uniform1f(at.uStrength, strength);
     gl.uniform3fv(at.uSwing, swings(seconds));
@@ -274,9 +341,12 @@ export function createLiquidPainter(canvas: HTMLCanvasElement): LiquidPainter | 
     gl.uniform1f(at.uFlow, (seconds * 1.6) % TURN);
     gl.uniform2f(at.uScroll, (seconds * 2.6) % CELLS, (seconds * 2) % CELLS);
     gl.uniform1f(at.uRunoff, runoff);
-    gl.uniform2f(at.uStream, streamTop * clientHeight, streamBottom * clientHeight);
+    gl.uniform2f(at.uStream, (streamTop * clientHeight) / unit, (streamBottom * clientHeight) / unit);
     gl.uniform1f(at.uImpact, impact);
     gl.uniform1f(at.uDrops, (seconds * 1.5) % 1024);
+    gl.uniform1f(at.uFoam, foam);
+    // Keeps the lit edge as thick as on the tank.
+    gl.uniform1f(at.uLine, 1 / unit);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

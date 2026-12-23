@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, it } from 'vitest';
 
+import { GRAIN_BRIGHT } from '@/lib/grain-shader';
 import { GREYS } from '@/lib/liquid-shader';
 
 const css = readFileSync('src/styles.css', 'utf8');
@@ -19,6 +20,8 @@ const contrast = (one: string, other: string) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
+const hex = (grey: number) => `#${grey.toString(16).padStart(2, '0').repeat(3)}`;
+
 it.each([
   ['background', 'foreground'],
   ['foreground', 'background'],
@@ -35,7 +38,11 @@ it.each([
 );
 
 it('keeps text readable on the brightest part of the liquid, and shades it around --liquid', () => {
-  const hex = (grey: number) => `#${grey.toString(16).padStart(2, '0').repeat(3)}`;
   expect(contrast(hex(GREYS.bright), cssColour('foreground'))).toBeGreaterThanOrEqual(4.5);
   expect(hex(GREYS.base)).toBe(cssColour('liquid'));
+});
+
+it('keeps text readable on the brightest grain, which stays darker than the liquid', () => {
+  expect(contrast(hex(GRAIN_BRIGHT), cssColour('foreground'))).toBeGreaterThanOrEqual(4.5);
+  expect(GRAIN_BRIGHT).toBeLessThan(GREYS.base);
 });

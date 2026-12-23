@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { createLiquidPainter, type LiquidPainter, type LiquidState } from '@/lib/liquid-shader';
+import { createLiquidPainter, type LiquidPainter, type LiquidSize, type LiquidState } from '@/lib/liquid-shader';
 import { prefersLessMotion } from '@/lib/motion';
 import { nextStrength, type Pour } from '@/lib/pour';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,10 @@ interface Props {
   pour?: Pour;
   /** How long the old chemical takes to run out, before the level starts to rise. */
   pourOutSeconds: number;
+  /** Fine bubbles along the waterline, as a wetting agent leaves. */
+  hasFoam?: boolean;
+  /** `bar` shrinks the waves and light to suit a strip as low as a button. */
+  size?: LiquidSize;
 }
 
 /** A stream needs this long to fall the height of the tank. */
@@ -32,7 +36,7 @@ const SLIDES = {
   slide: { ms: 1000, ease: (part: number) => part },
 };
 
-function restingState({ level, pour }: Props): LiquidState {
+function restingState({ level, pour, hasFoam }: Props): LiquidState {
   const isPouringIn = pour === 'in';
   return {
     level,
@@ -42,13 +46,14 @@ function restingState({ level, pour }: Props): LiquidState {
     streamTop: 0,
     streamBottom: isPouringIn ? 2 : 0,
     impact: isPouringIn ? 1 : 0,
+    foam: hasFoam ? 1 : 0,
   };
 }
 
 /** Moves everything but the level on by `passed` seconds. Returns whether anything is still moving. */
 function stir(
   state: LiquidState,
-  { isShaking, pour, pourOutSeconds }: Pick<Props, 'isShaking' | 'pour' | 'pourOutSeconds'>,
+  { isShaking, pour, pourOutSeconds, hasFoam }: Pick<Props, 'isShaking' | 'pour' | 'pourOutSeconds' | 'hasFoam'>,
   passed: number,
 ) {
   state.seconds += passed;
@@ -73,7 +78,11 @@ function stir(
   state.impact = nextStrength(state.impact, isLanding ? 1 : 0, passed);
   if (!isLanding && state.impact < 0.01) state.impact = 0;
 
-  return state.strength > 0 || state.runoff < 1 || state.streamBottom > 0 || state.impact > 0;
+  const foam = hasFoam ? 1 : 0;
+  state.foam = nextStrength(state.foam, foam, passed);
+  if (Math.abs(foam - state.foam) < 0.01) state.foam = foam;
+
+  return state.strength > 0 || state.runoff < 1 || state.streamBottom > 0 || state.impact > 0 || state.foam !== foam;
 }
 
 /** Drawn by a shader, or as a flat level for reduced motion and for browsers that cannot run it. */
@@ -91,7 +100,7 @@ export function Liquid(props: Props) {
 }
 
 function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
-  const { level, motion, isShaking, pour, pourOutSeconds } = props;
+  const { level, motion, isShaking, pour, pourOutSeconds, hasFoam, size } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const painter = useRef<LiquidPainter>(null);
   const state = useRef(restingState(props));
@@ -101,7 +110,7 @@ function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
   useEffect(() => {
     const element = canvas.current!;
     const start = () => {
-      painter.current = createLiquidPainter(element);
+      painter.current = createLiquidPainter(element, size);
       if (painter.current) painter.current(state.current);
       else fail();
     };
@@ -119,8 +128,12 @@ function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
       resized.disconnect();
       element.removeEventListener('webglcontextlost', lose);
       element.removeEventListener('webglcontextrestored', start);
+      // Browsers allow few contexts at once and free them late. StrictMode cleans up a canvas that stays.
+      setTimeout(() => {
+        if (!element.isConnected) element.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+      });
     };
-  }, []);
+  }, [size]);
 
   /** Only for a new pour, so going on after a pause does not start the run-off again. */
   const startRunoff = useEffectEvent(() => {
@@ -137,7 +150,17 @@ function ShadedLiquid({ onFail, ...props }: Props & { onFail: () => void }) {
     painter.current?.(state.current);
   }, [level, motion]);
 
-  const stirOn = useEffectEvent((passed: number) => stir(state.current, { isShaking, pour, pourOutSeconds }, passed));
+  /** A step that is skipped while paused shows the foam of the next one at once, like its level. */
+  const jumpFoam = useEffectEvent((foam: number) => {
+    if (motion !== 'still') return;
+    state.current.foam = foam;
+    painter.current?.(state.current);
+  });
+  useEffect(() => jumpFoam(hasFoam ? 1 : 0), [hasFoam]);
+
+  const stirOn = useEffectEvent((passed: number) =>
+    stir(state.current, { isShaking, pour, pourOutSeconds, hasFoam }, passed),
+  );
   const isStill = motion === 'still';
   useEffect(() => {
     if (isStill) return;

@@ -125,7 +125,7 @@ export function App({ session, savedProfiles, saveProfiles, notices, onDismissNo
           update([...profiles, profile]);
           openFilm(profile.id);
         }}
-        onOpenRun={openRun}
+        onOpenRun={() => openRun(live?.position.phase === 'done' ? 'forward' : 'flood')}
         onStop={() => setIsStopping(true)}
       />
       {isStopping && live && live.position.phase !== 'done' && (

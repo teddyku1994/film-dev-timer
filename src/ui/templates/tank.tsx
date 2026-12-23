@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 /** The whole screen is the tank, with the liquid behind everything else. */
 export const Tank = ({ className, ...props }: ComponentProps<'main'>) => (
   <main
+    data-tank
     className={cn(
       'relative isolate flex min-h-dvh w-full flex-col gap-3 overflow-hidden pt-[calc(4px+env(safe-area-inset-top))] pr-[max(calc(var(--spacing-gutter)+env(safe-area-inset-right)),calc((100vw-var(--container-page))/2))] pb-[calc(20px+env(safe-area-inset-bottom))] pl-[max(calc(var(--spacing-gutter)+env(safe-area-inset-left)),calc((100vw-var(--container-page))/2))] select-none [--width:min(100vw,var(--container-page))] short:gap-1.5',
       className,

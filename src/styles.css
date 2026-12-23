@@ -215,6 +215,59 @@
   animation-name: enter-left;
 }
 
+/*
+ * The live bar grows into the tank. Both show the same level, so the tank squashed to the size of the
+ * bar looks like the bar. The rest of the run screen needs names too, or the liquid would cover it.
+ */
+
+[data-slide='flood'] :is([data-flood-from], [data-tank] > canvas) {
+  view-transition-name: liquid;
+}
+
+[data-slide='flood'] [data-tank] > :nth-child(2) {
+  view-transition-name: run-2;
+}
+
+[data-slide='flood'] [data-tank] > :nth-child(3) {
+  view-transition-name: run-3;
+}
+
+[data-slide='flood'] [data-tank] > :nth-child(4) {
+  view-transition-name: run-4;
+}
+
+[data-slide='flood'] [data-tank] > :nth-child(5) {
+  view-transition-name: run-5;
+}
+
+::view-transition-group(liquid) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-slide);
+}
+
+::view-transition-old(liquid),
+::view-transition-new(liquid) {
+  width: 100%;
+  height: 100%;
+  animation-duration: 0.15s;
+  mix-blend-mode: normal;
+}
+
+/* The words on the bar fade where they are, without stretching. */
+::view-transition-old(liquid) {
+  object-fit: none;
+  object-position: left bottom;
+}
+
+::view-transition-new(run-2),
+::view-transition-new(run-3),
+::view-transition-new(run-4),
+::view-transition-new(run-5) {
+  animation-duration: 0.25s;
+  animation-delay: 0.2s;
+  animation-fill-mode: both;
+}
+
 @keyframes enter-right {
   from {
     transform: translateX(100%);
